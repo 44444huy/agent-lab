@@ -1,0 +1,99 @@
+{
+  "id": 6,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "sân-nhà-khách"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội có số điểm nhiều nhất là **Chelsea** với **29 điểm**.",
+  "steps": 5,
+  "tool_calls": 4,
+  "api_calls": 5,
+  "tokens": 3236,
+  "seconds": 18.9,
+  "error": null,
+  "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "list_tables",
+          "args": {},
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "list_tables",
+      "content": "goals, matches, players, teams"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "describe_table",
+          "args": {
+            "table": "matches"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "describe_table",
+      "content": "Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n\n3 dòng mẫu:\nmatch_id | match_date | home_team_id | away_team_id | home_goals | away_goals\n1 | 2026-08-15 | 5 | 7 | 1 | 0\n2 | 2026-08-16 | 7 | 3 | 1 | 1\n3 | 2026-08-17 | 1 | 4 | 0 | 2"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "describe_table",
+          "args": {
+            "table": "teams"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "describe_table",
+      "content": "Cột:\n- team_id: integer\n- name: text\n- city: text\n- founded: integer\n\n3 dòng mẫu:\nteam_id | name | city | founded\n1 | Arsenal | London | 1886\n2 | Liverpool | Liverpool | 1892\n3 | Man City | Manchester | 1880"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "WITH team_points AS (\n    SELECT \n        team_id,\n        SUM(\n            CASE \n                WHEN (is_home AND home_goals > away_goals) OR (NOT is_home AND away_goals > home_goals) THEN 3\n                WHEN home_goals = away_goals THEN 1\n                ELSE 0\n            END\n        ) AS points\n    FROM (\n        SELECT home_team_id AS team_id, home_goals, away_goals, true AS is_home FROM matches\n        UNION ALL\n        SELECT away_team_id AS team_id, home_goals, away_goals, false AS is_home FROM matches\n    ) t\n    GROUP BY team_id\n),\nmax_points AS (\n    SELECT MAX(points) AS max_p FROM team_points\n)\nSELECT t.name, tp.points\nFROM team_points tp\nJOIN teams t ON tp.team_id = t.team_id\nJOIN max_points mp ON tp.points = mp.max_p;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | points\nChelsea | 29"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội có số điểm nhiều nhất là **Chelsea** với **29 điểm**.",
+      "tool_calls": []
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+[
+  {"id": 1, "tags": ["dễ"], "question": "Có bao nhiêu trận hòa?",
+   "names": [], "numbers": [13], "forbidden": [],
+   "note": "home_goals = away_goals."},
+
+  {"id": 2, "tags": ["dễ"], "question": "Cả mùa có tổng cộng bao nhiêu bàn thắng?",
+   "names": [], "numbers": [165], "forbidden": [],
+   "note": "count(*) FROM goals."},
+
+  {"id": 3, "tags": ["join", "bẫy-trùng-tên"], "question": "Ai là vua phá lưới, ghi bao nhiêu bàn?",
+   "names": ["Ben Silva"], "numbers": [14], "forbidden": ["19 bàn"],
+   "note": "2 cầu thủ tên Kai Silva (10 + 9); GROUP BY tên sẽ gộp thành 19."},
+
+  {"id": 4, "tags": ["join", "bẫy-đồng-hạng"], "question": "Đội nào thắng nhiều trận sân nhà nhất?",
+   "names": ["Liverpool", "Chelsea"], "numbers": [5], "forbidden": [],
+   "note": "Liverpool và Chelsea cùng 5."},
+
+  {"id": 5, "tags": ["join", "top-n"], "question": "Top 3 cầu thủ ghi nhiều bàn nhất là ai?",
+   "names": ["Ben Silva", "Mo Salah", "Kai Silva"], "numbers": [14, 11, 10], "forbidden": [],
+   "note": "Hạng 4 là 9 bàn, không đồng hạng."},
+
+  {"id": 6, "tags": ["khó", "sân-nhà-khách"],
+   "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?",
+   "names": ["Chelsea"], "numbers": [29], "forbidden": [],
+   "note": "Liverpool 28 đứng sát sau."},
+
+  {"id": 7, "tags": ["dễ"], "question": "Có bao nhiêu bàn thắng được ghi sau phút 80?",
+   "names": [], "numbers": [25], "forbidden": [],
+   "note": "minute > 80."},
+
+  {"id": 8, "tags": ["khó", "sân-nhà-khách"], "question": "Đội nào thủng lưới ít nhất cả mùa, thủng bao nhiêu bàn?",
+   "names": ["Chelsea"], "numbers": [14], "forbidden": [],
+   "note": "away_goals khi đá nhà + home_goals khi đá khách."},
+
+  {"id": 9, "tags": ["khó", "join"], "question": "Các đội ở London ghi tổng cộng bao nhiêu bàn?",
+   "names": [], "numbers": [58], "forbidden": [],
+   "note": "Arsenal 16 + Chelsea 22 + Tottenham 20."},
+
+  {"id": 10, "tags": ["join", "tỉ-lệ"], "question": "Tiền đạo (vị trí FW) ghi bao nhiêu phần trăm tổng số bàn thắng?",
+   "names": [], "numbers": [40.6], "forbidden": [],
+   "note": "67/165 = 40.606%. Chấm theo số có sai số nhỏ: 40.6 hay 40.61 đều đúng."},
+
+  {"id": 11, "tags": ["bẫy-left-join"], "question": "Có bao nhiêu cầu thủ chưa ghi được bàn thắng nào?",
+   "names": [], "numbers": [9], "forbidden": [],
+   "note": "Phải LEFT JOIN / NOT EXISTS. JOIN thường sẽ ra 0."},
+
+  {"id": 12, "tags": ["bẫy-trùng-tên"], "question": "Cầu thủ trẻ nhất là ai, đá cho đội nào?",
+   "names": ["Kai Silva", "Liverpool"], "numbers": [], "forbidden": [],
+   "note": "Kai Silva (Liverpool, 2006-07-03). Có 2 Kai Silva — phải nêu đúng đội."},
+
+  {"id": 13, "tags": ["tỉ-lệ"], "question": "Trung bình mỗi trận có bao nhiêu bàn thắng?",
+   "names": [], "numbers": [2.946], "forbidden": [],
+   "note": "165 / 56 = 2.946. Làm tròn 2.95 vẫn đúng (sai số cho phép 0.05)."},
+
+  {"id": 14, "tags": ["khó", "sân-nhà-khách"], "question": "Arsenal thua bao nhiêu trận cả mùa (tính cả sân nhà và sân khách)?",
+   "names": [], "numbers": [8], "forbidden": [],
+   "note": "Gộp hai vai home/away."},
+
+  {"id": 15, "tags": ["dễ"], "question": "Quốc tịch nào có nhiều cầu thủ nhất, bao nhiêu người?",
+   "names": ["Spain"], "numbers": [12], "forbidden": [],
+   "note": "Spain 12, Egypt 8. Dữ liệu ghi tiếng Anh; trả lời 'Tây Ban Nha' sẽ bị chấm sai — biết trước."},
+
+  {"id": 16, "tags": ["join"], "question": "Đội nào ghi nhiều bàn nhất khi đá sân khách, bao nhiêu bàn?",
+   "names": ["Liverpool"], "numbers": [13], "forbidden": [],
+   "note": "sum(away_goals) theo away_team_id."},
+
+  {"id": 17, "tags": ["bẫy-đồng-hạng", "ngày-tháng"], "question": "Tháng nào có nhiều bàn thắng nhất, bao nhiêu bàn?",
+   "names": [], "numbers": [9, 10, 46], "forbidden": [],
+   "note": "Tháng 9 và tháng 10/2026 cùng 46 bàn."},
+
+  {"id": 18, "tags": ["dễ"], "question": "Đội nào được thành lập sớm nhất, năm nào?",
+   "names": ["Aston Villa"], "numbers": [1874], "forbidden": [],
+   "note": "Aston Villa 1874."},
+
+  {"id": 19, "tags": ["join"], "question": "Trận đấu nào có nhiều bàn thắng nhất? Cho biết hai đội và tỉ số.",
+   "names": ["Brighton", "Tottenham"], "numbers": [4, 3], "forbidden": [],
+   "note": "Brighton 4-3 Tottenham (7 bàn). Ba trận 6 bàn xếp sau."},
+
+  {"id": 20, "tags": ["join"], "question": "Cầu thủ nào ghi nhiều bàn nhất cho Arsenal, bao nhiêu bàn?",
+   "names": ["Alex Watkins"], "numbers": [7], "forbidden": [],
+   "note": "Alex Watkins 7."}
+]

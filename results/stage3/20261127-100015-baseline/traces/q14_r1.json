@@ -1,0 +1,93 @@
+{
+  "id": 14,
+  "rep": 1,
+  "tags": [
+    "khó",
+    "sân-nhà-khách"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Arsenal đã thua **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+  "steps": 4,
+  "tool_calls": 4,
+  "api_calls": 4,
+  "tokens": 2339,
+  "seconds": 4.0,
+  "error": null,
+  "question": "Arsenal thua bao nhiêu trận cả mùa (tính cả sân nhà và sân khách)?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Arsenal thua bao nhiêu trận cả mùa (tính cả sân nhà và sân khách)?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "list_tables",
+          "args": {},
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "list_tables",
+      "content": "goals, matches, players, teams"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "describe_table",
+          "args": {
+            "table": "matches"
+          },
+          "signature": "<signature 151 bytes>"
+        },
+        {
+          "name": "describe_table",
+          "args": {
+            "table": "teams"
+          },
+          "signature": null
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "describe_table",
+      "content": "Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n\n3 dòng mẫu:\nmatch_id | match_date | home_team_id | away_team_id | home_goals | away_goals\n1 | 2026-08-15 | 5 | 7 | 1 | 0\n2 | 2026-08-16 | 7 | 3 | 1 | 1\n3 | 2026-08-17 | 1 | 4 | 0 | 2"
+    },
+    {
+      "role": "tool",
+      "name": "describe_table",
+      "content": "Cột:\n- team_id: integer\n- name: text\n- city: text\n- founded: integer\n\n3 dòng mẫu:\nteam_id | name | city | founded\n1 | Arsenal | London | 1886\n2 | Liverpool | Liverpool | 1892\n3 | Man City | Manchester | 1880"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT COUNT(*) AS total_losses\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Arsenal' AND m.home_goals < m.away_goals)\n   OR (t_away.name = 'Arsenal' AND m.away_goals < m.home_goals);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "total_losses\n8"
+    },
+    {
+      "role": "assistant",
+      "content": "Arsenal đã thua **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+      "tool_calls": []
+    }
+  ]
+}

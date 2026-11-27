@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "question": "Tổng số bàn thắng ghi được của tất cả các đội là bao nhiêu?",
+    "expected": ["112"],
+    "note": "21+22+20+18+17+14 = 112. Kiểm tra: cộng nhiều số."
+  },
+  {
+    "id": 2,
+    "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0. Arsenal hơn Chelsea bao nhiêu điểm?",
+    "expected": ["5"],
+    "note": "Arsenal 7*3+2 = 23, Chelsea 5*3+3 = 18, chênh 5. Kiểm tra: tự áp luật tính điểm."
+  },
+  {
+    "id": 3,
+    "question": "Đội nào ghi nhiều bàn nhất, và trung bình mỗi trận đội đó ghi bao nhiêu bàn?",
+    "expected": ["Liverpool", "2.2"],
+    "note": "Liverpool 22 bàn / 10 trận = 2.2. Kiểm tra: tìm max rồi chia."
+  },
+  {
+    "id": 4,
+    "question": "Đội thắng nhiều trận nhất có tỉ lệ thắng bao nhiêu phần trăm?",
+    "expected": ["Arsenal", "Liverpool", "70"],
+    "note": "BẪY: Arsenal và Liverpool cùng 7 thắng / 10 trận = 70%. Đúng chỉ khi nêu cả hai đội."
+  },
+  {
+    "id": 5,
+    "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0. Điểm trung bình của các đội là bao nhiêu?",
+    "expected": ["19"],
+    "note": "23+22+20+18+16+15 = 114, 114/6 = 19. Kiểm tra: nhiều bước (tính điểm từng đội, cộng, chia)."
+  }
+]

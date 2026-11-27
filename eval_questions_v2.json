@@ -1,0 +1,51 @@
+[
+  {"id": 21, "tags": ["khó", "window-function", "ngày-tháng"],
+   "question": "Đội nào có chuỗi thắng liên tiếp dài nhất (xét theo thứ tự ngày thi đấu), dài bao nhiêu trận?",
+   "names": ["Liverpool"], "numbers": [6], "forbidden": [],
+   "note": "Gaps-and-islands: hai row_number() trừ nhau. Liverpool 6, Chelsea 4."},
+
+  {"id": 22, "tags": ["khó", "bẫy-distinct"],
+   "question": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?",
+   "names": ["Ben Silva"], "numbers": [9], "forbidden": [],
+   "note": "count(DISTINCT match_id) = 9. count(*) = 14 là số BÀN, không phải số TRẬN."},
+
+  {"id": 23, "tags": ["khó", "having", "nhiều-đáp-án"],
+   "question": "Những cầu thủ nào lập hat-trick (ghi từ 3 bàn trở lên trong một trận)?",
+   "names": ["Alex White", "Ben Silva", "Joao Palmer", "Leo White"], "numbers": [], "forbidden": [],
+   "note": "4 cầu thủ, mỗi người một trận 3 bàn. GROUP BY player_id, match_id HAVING count(*) >= 3."},
+
+  {"id": 24, "tags": ["trung-bình"],
+   "question": "Có bao nhiêu trận cả hai đội đều ghi bàn?",
+   "names": [], "numbers": [31], "forbidden": [],
+   "note": "home_goals > 0 AND away_goals > 0."},
+
+  {"id": 25, "tags": ["khó", "sân-nhà-khách", "đối-đầu"],
+   "question": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?",
+   "names": [], "numbers": [3, 5], "forbidden": [],
+   "note": "Liverpool 3 - 5 Chelsea. Phải lấy cả trận Liverpool đá nhà lẫn đá khách."},
+
+  {"id": 26, "tags": ["khó", "sân-nhà-khách", "xếp-hạng"],
+   "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0. Đội nào đứng thứ 3 trên bảng xếp hạng, bao nhiêu điểm?",
+   "names": ["Brighton"], "numbers": [22], "forbidden": [],
+   "note": "Chelsea 29, Liverpool 28, Brighton 22."},
+
+  {"id": 27, "tags": ["khó", "sân-nhà-khách", "ngày-tháng"],
+   "question": "Trong tháng 10/2026, đội nào có hiệu số bàn thắng bại cao nhất, hiệu số bao nhiêu?",
+   "names": ["Chelsea"], "numbers": [6], "forbidden": [],
+   "note": "Lọc ngày + gộp home/away. Chelsea +6, Man City và Liverpool +2."},
+
+  {"id": 28, "tags": ["khó", "bẫy-distinct", "tỉ-lệ"],
+   "question": "Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?",
+   "names": [], "numbers": [39.3], "forbidden": ["44.6"],
+   "note": "22/56 = 39.3%. Đếm bàn thay vì đếm trận: 25/56 = 44.6% → sai (có trận nhiều bàn sau phút 80)."},
+
+  {"id": 29, "tags": ["khó", "case-when"],
+   "question": "Đội nào ghi bàn ở hiệp 2 (từ phút 46) nhiều hơn hiệp 1 với cách biệt lớn nhất, cách biệt bao nhiêu?",
+   "names": ["Liverpool"], "numbers": [7], "forbidden": [],
+   "note": "Liverpool 19 (hiệp 2) - 12 (hiệp 1) = 7. Đội của bàn thắng = đội của cầu thủ ghi bàn."},
+
+  {"id": 30, "tags": ["trung-bình"],
+   "question": "Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?",
+   "names": ["Liverpool"], "numbers": [2.57], "forbidden": [],
+   "note": "avg(home_goals) theo home_team_id = 2.57."}
+]

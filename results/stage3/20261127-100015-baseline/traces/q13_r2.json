@@ -1,0 +1,80 @@
+{
+  "id": 13,
+  "rep": 2,
+  "tags": [
+    "tỉ-lệ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Trung bình mỗi trận có **2.95** bàn thắng.",
+  "steps": 4,
+  "tool_calls": 3,
+  "api_calls": 4,
+  "tokens": 1929,
+  "seconds": 4.1,
+  "error": null,
+  "question": "Trung bình mỗi trận có bao nhiêu bàn thắng?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Trung bình mỗi trận có bao nhiêu bàn thắng?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "list_tables",
+          "args": {},
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "list_tables",
+      "content": "goals, matches, players, teams"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "describe_table",
+          "args": {
+            "table": "matches"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "describe_table",
+      "content": "Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n\n3 dòng mẫu:\nmatch_id | match_date | home_team_id | away_team_id | home_goals | away_goals\n1 | 2026-08-15 | 5 | 7 | 1 | 0\n2 | 2026-08-16 | 7 | 3 | 1 | 1\n3 | 2026-08-17 | 1 | 4 | 0 | 2"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT ROUND(AVG(home_goals + away_goals)::numeric, 2) AS avg_goals_per_match FROM matches"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "avg_goals_per_match\n2.95"
+    },
+    {
+      "role": "assistant",
+      "content": "Trung bình mỗi trận có **2.95** bàn thắng.",
+      "tool_calls": []
+    }
+  ]
+}

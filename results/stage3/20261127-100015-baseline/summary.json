@@ -1,0 +1,1237 @@
+{
+  "config": {
+    "label": "baseline",
+    "model": "gemini-3.5-flash-lite",
+    "repeat": 3,
+    "tie_hint": true,
+    "no_describe": false
+  },
+  "total": {
+    "accuracy": 100.0,
+    "runs": 60,
+    "avg_steps": 4.57,
+    "avg_api_calls": 4.57,
+    "avg_tokens": 2603,
+    "errors": 0
+  },
+  "per_question": [
+    {
+      "id": 1,
+      "tags": [
+        "dễ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 1879
+    },
+    {
+      "id": 2,
+      "tags": [
+        "dễ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 1740
+    },
+    {
+      "id": 3,
+      "tags": [
+        "join",
+        "bẫy-trùng-tên"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 2287.3333333333335
+    },
+    {
+      "id": 4,
+      "tags": [
+        "join",
+        "bẫy-đồng-hạng"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 5,
+      "api_calls": 5,
+      "tokens": 2872
+    },
+    {
+      "id": 5,
+      "tags": [
+        "join",
+        "top-n"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4.666666666666667,
+      "api_calls": 4.666666666666667,
+      "tokens": 2830.3333333333335
+    },
+    {
+      "id": 6,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 5.333333333333333,
+      "api_calls": 5.333333333333333,
+      "tokens": 3839
+    },
+    {
+      "id": 7,
+      "tags": [
+        "dễ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 1754.6666666666667
+    },
+    {
+      "id": 8,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4.666666666666667,
+      "api_calls": 4.666666666666667,
+      "tokens": 2900.6666666666665
+    },
+    {
+      "id": 9,
+      "tags": [
+        "khó",
+        "join"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 7,
+      "api_calls": 7,
+      "tokens": 4827
+    },
+    {
+      "id": 10,
+      "tags": [
+        "join",
+        "tỉ-lệ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4.333333333333333,
+      "api_calls": 4.333333333333333,
+      "tokens": 2590.3333333333335
+    },
+    {
+      "id": 11,
+      "tags": [
+        "bẫy-left-join"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 2106
+    },
+    {
+      "id": 12,
+      "tags": [
+        "bẫy-trùng-tên"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 5,
+      "api_calls": 5,
+      "tokens": 2744.6666666666665
+    },
+    {
+      "id": 13,
+      "tags": [
+        "tỉ-lệ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 1926.3333333333333
+    },
+    {
+      "id": 14,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4.333333333333333,
+      "api_calls": 4.333333333333333,
+      "tokens": 2499
+    },
+    {
+      "id": 15,
+      "tags": [
+        "dễ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4.333333333333333,
+      "api_calls": 4.333333333333333,
+      "tokens": 2187.3333333333335
+    },
+    {
+      "id": 16,
+      "tags": [
+        "join"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4.666666666666667,
+      "api_calls": 4.666666666666667,
+      "tokens": 2811
+    },
+    {
+      "id": 17,
+      "tags": [
+        "bẫy-đồng-hạng",
+        "ngày-tháng"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 5,
+      "api_calls": 5,
+      "tokens": 2832
+    },
+    {
+      "id": 18,
+      "tags": [
+        "dễ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 1755
+    },
+    {
+      "id": 19,
+      "tags": [
+        "join"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 5,
+      "api_calls": 5,
+      "tokens": 3053
+    },
+    {
+      "id": 20,
+      "tags": [
+        "join"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 4,
+      "api_calls": 4,
+      "tokens": 2619
+    }
+  ],
+  "runs": [
+    {
+      "id": 1,
+      "rep": 1,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có tổng cộng **13** trận hòa.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1879,
+      "seconds": 5.2,
+      "error": null
+    },
+    {
+      "id": 1,
+      "rep": 2,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có tổng cộng **13** trận hòa trong cơ sở dữ liệu.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1874,
+      "seconds": 6.3,
+      "error": null
+    },
+    {
+      "id": 1,
+      "rep": 3,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **13** trận hòa trong cơ sở dữ liệu.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1884,
+      "seconds": 3.6,
+      "error": null
+    },
+    {
+      "id": 2,
+      "rep": 1,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cả mùa có tổng cộng **165** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1742,
+      "seconds": 37.1,
+      "error": null
+    },
+    {
+      "id": 2,
+      "rep": 2,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cả mùa có tổng cộng **165** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1734,
+      "seconds": 13.4,
+      "error": null
+    },
+    {
+      "id": 2,
+      "rep": 3,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cả mùa có tổng cộng **165** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1744,
+      "seconds": 10.5,
+      "error": null
+    },
+    {
+      "id": 3,
+      "rep": 1,
+      "tags": [
+        "join",
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Vua phá lưới là **Ben Silva** với **14** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2300,
+      "seconds": 3.5,
+      "error": null
+    },
+    {
+      "id": 3,
+      "rep": 2,
+      "tags": [
+        "join",
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Vua phá lưới là **Ben Silva** với **14** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2292,
+      "seconds": 3.3,
+      "error": null
+    },
+    {
+      "id": 3,
+      "rep": 3,
+      "tags": [
+        "join",
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Vua phá lưới là **Ben Silva** với **14** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2270,
+      "seconds": 3.7,
+      "error": null
+    },
+    {
+      "id": 4,
+      "rep": 1,
+      "tags": [
+        "join",
+        "bẫy-đồng-hạng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Các đội thắng nhiều trận sân nhà nhất là **Chelsea** và **Liverpool** với cùng **5** chiến thắng.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2894,
+      "seconds": 4.2,
+      "error": null
+    },
+    {
+      "id": 4,
+      "rep": 2,
+      "tags": [
+        "join",
+        "bẫy-đồng-hạng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội thắng nhiều trận sân nhà nhất là **Chelsea** và **Liverpool** với cùng **5** trận thắng.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2862,
+      "seconds": 34.3,
+      "error": null
+    },
+    {
+      "id": 4,
+      "rep": 3,
+      "tags": [
+        "join",
+        "bẫy-đồng-hạng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội thắng nhiều trận sân nhà nhất là **Chelsea** và **Liverpool** cùng với **5** trận thắng.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2860,
+      "seconds": 4.8,
+      "error": null
+    },
+    {
+      "id": 5,
+      "rep": 1,
+      "tags": [
+        "join",
+        "top-n"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Top 3 cầu thủ ghi nhiều bàn thắng nhất là:\n\n1. **Ben Silva**: 14 bàn\n2. **Mo Salah**: 11 bàn\n3. **Kai Silva**: 10 bàn",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2348,
+      "seconds": 3.7,
+      "error": null
+    },
+    {
+      "id": 5,
+      "rep": 2,
+      "tags": [
+        "join",
+        "top-n"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Top 3 cầu thủ ghi nhiều bàn nhất là:\n\n1. **Ben Silva**: 14 bàn\n2. **Mo Salah**: 11 bàn\n3. **Kai Silva**: 10 bàn",
+      "steps": 6,
+      "tool_calls": 5,
+      "api_calls": 6,
+      "tokens": 3782,
+      "seconds": 66.3,
+      "error": null
+    },
+    {
+      "id": 5,
+      "rep": 3,
+      "tags": [
+        "join",
+        "top-n"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Top 3 cầu thủ ghi nhiều bàn nhất là:\n\n1. **Ben Silva**: 14 bàn\n2. **Mo Salah**: 11 bàn\n3. **Kai Silva**: 10 bàn",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2361,
+      "seconds": 4.4,
+      "error": null
+    },
+    {
+      "id": 6,
+      "rep": 1,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội có nhiều điểm nhất là **Chelsea** với **29 điểm**.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 3253,
+      "seconds": 5.1,
+      "error": null
+    },
+    {
+      "id": 6,
+      "rep": 2,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội có nhiều điểm nhất là **Chelsea** với **29 điểm**.",
+      "steps": 6,
+      "tool_calls": 5,
+      "api_calls": 6,
+      "tokens": 5028,
+      "seconds": 6.7,
+      "error": null
+    },
+    {
+      "id": 6,
+      "rep": 3,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội có số điểm nhiều nhất là **Chelsea** với **29 điểm**.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 3236,
+      "seconds": 18.9,
+      "error": null
+    },
+    {
+      "id": 7,
+      "rep": 1,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **25** bàn thắng được ghi sau phút 80.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1754,
+      "seconds": 9.4,
+      "error": null
+    },
+    {
+      "id": 7,
+      "rep": 2,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có tổng cộng **25** bàn thắng được ghi sau phút 80.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1756,
+      "seconds": 10.6,
+      "error": null
+    },
+    {
+      "id": 7,
+      "rep": 3,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **25** bàn thắng được ghi sau phút 80.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1754,
+      "seconds": 34.6,
+      "error": null
+    },
+    {
+      "id": 8,
+      "rep": 1,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội thủng lưới ít nhất cả mùa là **Chelsea** với **14 bàn** thua.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2983,
+      "seconds": 4.1,
+      "error": null
+    },
+    {
+      "id": 8,
+      "rep": 2,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội thủng lưới ít nhất cả mùa là **Chelsea** với **14** bàn thua.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2983,
+      "seconds": 4.5,
+      "error": null
+    },
+    {
+      "id": 8,
+      "rep": 3,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội thủng lưới ít nhất cả mùa là **Chelsea** với **14 bàn** thủng lưới.",
+      "steps": 4,
+      "tool_calls": 5,
+      "api_calls": 4,
+      "tokens": 2736,
+      "seconds": 34.6,
+      "error": null
+    },
+    {
+      "id": 9,
+      "rep": 1,
+      "tags": [
+        "khó",
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Các đội ở London (Arsenal, Chelsea, Tottenham) ghi tổng cộng **58 bàn** trong giải đấu (tính cả bàn thắng trên sân nhà và sân khách).",
+      "steps": 9,
+      "tool_calls": 8,
+      "api_calls": 9,
+      "tokens": 7420,
+      "seconds": 10.0,
+      "error": null
+    },
+    {
+      "id": 9,
+      "rep": 2,
+      "tags": [
+        "khó",
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Các đội ở London (thành phố London) ghi tổng cộng **58** bàn trong mùa giải này.",
+      "steps": 6,
+      "tool_calls": 5,
+      "api_calls": 6,
+      "tokens": 3604,
+      "seconds": 35.8,
+      "error": null
+    },
+    {
+      "id": 9,
+      "rep": 3,
+      "tags": [
+        "khó",
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Các đội có trụ sở tại London đã ghi tổng cộng **58** bàn thắng.",
+      "steps": 6,
+      "tool_calls": 5,
+      "api_calls": 6,
+      "tokens": 3457,
+      "seconds": 5.5,
+      "error": null
+    },
+    {
+      "id": 10,
+      "rep": 1,
+      "tags": [
+        "join",
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Tiền đạo (vị trí FW) ghi được **40.61%** tổng số bàn thắng (67 bàn trên tổng số 165 bàn thắng).",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2360,
+      "seconds": 4.0,
+      "error": null
+    },
+    {
+      "id": 10,
+      "rep": 2,
+      "tags": [
+        "join",
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Tiền đạo (vị trí FW) ghi được **40.61%** tổng số bàn thắng (67 bàn trên tổng số 165 bàn).",
+      "steps": 5,
+      "tool_calls": 5,
+      "api_calls": 5,
+      "tokens": 3087,
+      "seconds": 35.1,
+      "error": null
+    },
+    {
+      "id": 10,
+      "rep": 3,
+      "tags": [
+        "join",
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Tiền đạo (vị trí FW) ghi được **40.61%** tổng số bàn thắng (67 trên tổng số 165 bàn).",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2324,
+      "seconds": 3.9,
+      "error": null
+    },
+    {
+      "id": 11,
+      "rep": 1,
+      "tags": [
+        "bẫy-left-join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **9** cầu thủ chưa ghi được bàn thắng nào trong cơ sở dữ liệu.",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2106,
+      "seconds": 5.1,
+      "error": null
+    },
+    {
+      "id": 11,
+      "rep": 2,
+      "tags": [
+        "bẫy-left-join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **9** cầu thủ chưa ghi được bàn thắng nào trong cơ sở dữ liệu.",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2106,
+      "seconds": 40.8,
+      "error": null
+    },
+    {
+      "id": 11,
+      "rep": 3,
+      "tags": [
+        "bẫy-left-join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **9** cầu thủ chưa ghi được bàn thắng nào trong cơ sở dữ liệu.",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2106,
+      "seconds": 5.4,
+      "error": null
+    },
+    {
+      "id": 12,
+      "rep": 1,
+      "tags": [
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cầu thủ trẻ nhất là **Kai Silva**, sinh ngày 03/07/2006, đang đá cho đội **Liverpool**.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2743,
+      "seconds": 5.9,
+      "error": null
+    },
+    {
+      "id": 12,
+      "rep": 2,
+      "tags": [
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cầu thủ trẻ nhất là **Kai Silva** (sinh ngày 03/07/2006), hiện đang khoác áo câu lạc bộ **Liverpool**.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2748,
+      "seconds": 34.9,
+      "error": null
+    },
+    {
+      "id": 12,
+      "rep": 3,
+      "tags": [
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cầu thủ trẻ nhất (sinh ngày 03/07/2006) là **Kai Silva**, đá cho đội **Liverpool**.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2743,
+      "seconds": 10.6,
+      "error": null
+    },
+    {
+      "id": 13,
+      "rep": 1,
+      "tags": [
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trung bình mỗi trận có **2.95** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1925,
+      "seconds": 8.1,
+      "error": null
+    },
+    {
+      "id": 13,
+      "rep": 2,
+      "tags": [
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trung bình mỗi trận có **2.95** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1929,
+      "seconds": 4.1,
+      "error": null
+    },
+    {
+      "id": 13,
+      "rep": 3,
+      "tags": [
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trung bình mỗi trận có **2.95** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1925,
+      "seconds": 3.1,
+      "error": null
+    },
+    {
+      "id": 14,
+      "rep": 1,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Arsenal đã thua **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2339,
+      "seconds": 4.0,
+      "error": null
+    },
+    {
+      "id": 14,
+      "rep": 2,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Arsenal đã thua tổng cộng **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2858,
+      "seconds": 4.8,
+      "error": null
+    },
+    {
+      "id": 14,
+      "rep": 3,
+      "tags": [
+        "khó",
+        "sân-nhà-khách"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Arsenal thua **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+      "steps": 4,
+      "tool_calls": 4,
+      "api_calls": 4,
+      "tokens": 2300,
+      "seconds": 3.7,
+      "error": null
+    },
+    {
+      "id": 15,
+      "rep": 1,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Quốc tịch **Spain** (Tây Ban Nha) có nhiều cầu thủ nhất với **12** người.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1927,
+      "seconds": 3.5,
+      "error": null
+    },
+    {
+      "id": 15,
+      "rep": 2,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Quốc tịch có nhiều cầu thủ nhất là **Tây Ban Nha (Spain)** với **12** cầu thủ.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2689,
+      "seconds": 35.1,
+      "error": null
+    },
+    {
+      "id": 15,
+      "rep": 3,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Quốc tịch có nhiều cầu thủ nhất là **Spain** (Tây Ban Nha) với **12** cầu thủ.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1946,
+      "seconds": 3.6,
+      "error": null
+    },
+    {
+      "id": 16,
+      "rep": 1,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội ghi nhiều bàn nhất khi đá sân khách là **Liverpool** với **13** bàn.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2901,
+      "seconds": 4.7,
+      "error": null
+    },
+    {
+      "id": 16,
+      "rep": 2,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội ghi nhiều bàn nhất khi đá sân khách là **Liverpool** với **13** bàn.",
+      "steps": 4,
+      "tool_calls": 5,
+      "api_calls": 4,
+      "tokens": 2617,
+      "seconds": 34.3,
+      "error": null
+    },
+    {
+      "id": 16,
+      "rep": 3,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội ghi nhiều bàn nhất khi đá sân khách là **Liverpool** với **13** bàn.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2915,
+      "seconds": 4.6,
+      "error": null
+    },
+    {
+      "id": 17,
+      "rep": 1,
+      "tags": [
+        "bẫy-đồng-hạng",
+        "ngày-tháng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Tháng có nhiều bàn thắng nhất là **tháng 9/2026** và **tháng 10/2026** (đồng hạng), mỗi tháng có **46** bàn thắng.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2824,
+      "seconds": 4.5,
+      "error": null
+    },
+    {
+      "id": 17,
+      "rep": 2,
+      "tags": [
+        "bẫy-đồng-hạng",
+        "ngày-tháng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Tháng có nhiều bàn thắng nhất là **tháng 9 năm 2026** và **tháng 10 năm 2026** (đồng hạng), mỗi tháng có **46** bàn thắng.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2836,
+      "seconds": 4.3,
+      "error": null
+    },
+    {
+      "id": 17,
+      "rep": 3,
+      "tags": [
+        "bẫy-đồng-hạng",
+        "ngày-tháng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Tháng có nhiều bàn thắng nhất là **tháng 9 năm 2026** và **tháng 10 năm 2026** (đồng hạng), với mỗi tháng có **46 bàn thắng**.",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 2836,
+      "seconds": 35.1,
+      "error": null
+    },
+    {
+      "id": 18,
+      "rep": 1,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội được thành lập sớm nhất là **Aston Villa** vào năm **1874**.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1755,
+      "seconds": 3.7,
+      "error": null
+    },
+    {
+      "id": 18,
+      "rep": 2,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội được thành lập sớm nhất là **Aston Villa** vào năm **1874**.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1755,
+      "seconds": 3.8,
+      "error": null
+    },
+    {
+      "id": 18,
+      "rep": 3,
+      "tags": [
+        "dễ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Đội được thành lập sớm nhất là **Aston Villa** vào năm **1874**.",
+      "steps": 4,
+      "tool_calls": 3,
+      "api_calls": 4,
+      "tokens": 1755,
+      "seconds": 4.1,
+      "error": null
+    },
+    {
+      "id": 19,
+      "rep": 1,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trận đấu có nhiều bàn thắng nhất (tổng cộng 7 bàn):\n* **Ngày:** 09/09/2026\n* **Hai đội:** Brighton vs Tottenham\n* **Tỉ số:** 4 - 3",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 3037,
+      "seconds": 35.3,
+      "error": null
+    },
+    {
+      "id": 19,
+      "rep": 2,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trận đấu có nhiều bàn thắng nhất là trận giữa **Brighton** và **Tottenham** (diễn ra vào ngày 09/09/2026) với tổng cộng **7 bàn thắng**. \n\n* **Tỉ số:** Brighton 4 - 3 Tottenham",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 3072,
+      "seconds": 4.6,
+      "error": null
+    },
+    {
+      "id": 19,
+      "rep": 3,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trận đấu có nhiều bàn thắng nhất là trận giữa **Brighton** và **Tottenham** diễn ra vào ngày **09/09/2026** với tổng cộng **7 bàn thắng** (tỉ số **4 - 3**).",
+      "steps": 5,
+      "tool_calls": 4,
+      "api_calls": 5,
+      "tokens": 3050,
+      "seconds": 4.9,
+      "error": null
+    },
+    {
+      "id": 20,
+      "rep": 1,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cầu thủ ghi nhiều bàn nhất cho Arsenal là **Alex Watkins** với **7 bàn**.",
+      "steps": 4,
+      "tool_calls": 5,
+      "api_calls": 4,
+      "tokens": 2605,
+      "seconds": 34.0,
+      "error": null
+    },
+    {
+      "id": 20,
+      "rep": 2,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cầu thủ ghi nhiều bàn nhất cho Arsenal là **Alex Watkins** với **7 bàn**.",
+      "steps": 4,
+      "tool_calls": 5,
+      "api_calls": 4,
+      "tokens": 2587,
+      "seconds": 4.2,
+      "error": null
+    },
+    {
+      "id": 20,
+      "rep": 3,
+      "tags": [
+        "join"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Cầu thủ ghi nhiều bàn nhất cho Arsenal là **Alex Watkins** với **7** bàn thắng.",
+      "steps": 4,
+      "tool_calls": 5,
+      "api_calls": 4,
+      "tokens": 2665,
+      "seconds": 4.5,
+      "error": null
+    }
+  ]
+}

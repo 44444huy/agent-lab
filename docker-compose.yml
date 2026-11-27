@@ -1,0 +1,36 @@
+# Postgres + pgAdmin riêng cho agent-lab. Chạy: docker compose up -d
+# Mật khẩu lấy từ .env. Port 5434 để không đụng Postgres 18 đang chạy ở 5433.
+services:
+  db:
+    image: postgres:17
+    container_name: agent-lab-db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD}
+      POSTGRES_DB: epl
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # Giao diện web xem database: http://localhost:5050
+  # Đăng nhập pgAdmin bằng PGADMIN_EMAIL / PGADMIN_PASSWORD trong .env.
+  # Server "agent-lab (chỉ đọc)" có sẵn, kết nối bằng agent_ro (mật khẩu PG_RO_PASSWORD).
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: agent-lab-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+      PGADMIN_CONFIG_SERVER_MODE: "True"
+    ports:
+      - "5050:80"
+    volumes:
+      - ./db/pgadmin-servers.json:/pgadmin4/servers.json:ro
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
+  pgadmin_data:

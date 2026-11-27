@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "agent-lab (chỉ đọc)",
+      "Group": "agent-lab",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "epl",
+      "Username": "agent_ro",
+      "SSLMode": "prefer"
+    }
+  }
+}

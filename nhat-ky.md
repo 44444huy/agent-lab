@@ -1,0 +1,238 @@
+# Nhật ký thí nghiệm
+
+## 2026-11-26 — Dựng môi trường, gọi Gemini lần đầu (`hello.py`)
+
+**Làm gì**
+- Tạo `.venv`, cài `google-genai` + `python-dotenv`, key trong `.env`, `.gitignore` chặn `.env` và `.venv/`.
+- `hello.py`: `load_dotenv()` → `genai.Client()` → `generate_content(model, contents)` → in `response.text`.
+
+**Kết quả**
+| Model | Kết quả |
+|---|---|
+| `gemini-2.5-flash` | 404 NOT_FOUND: không còn mở cho người dùng mới (dù vẫn có trong `models.list()`) |
+| `gemini-3.8-flash` | 503 UNAVAILABLE: quá tải |
+| `gemini-3.7-flash` | Chạy 2 lần cùng lúc: một lần 503 sau khi SDK retry hết; lần kia OK nhưng mất >2 phút (retry đến khi được) |
+| `gemini-3.5-flash-lite` | OK, trả lời ngay |
+| `gemini-3.5-flash` | OK (hello.py hiện dùng model này) |
+
+**Vì sao / bài học**
+- 4xx = lỗi phía mình (sửa code/cấu hình, gọi lại vô ích). 5xx = lỗi phía server (đợi rồi thử lại).
+- Có trong danh sách model ≠ dùng được.
+- Model mới, đông người (3.7, 3.8) hay quá tải ở gói miễn phí; model nhẹ hơn ổn định hơn.
+- SDK mặc định retry lâu → nên tự đặt timeout + số lần retry.
+- → `call_llm()` sau này cần: tên model ở một chỗ, retry với 5xx, dừng ngay với 4xx, có timeout.
+
+## 2026-11-26 — Vòng lặp agent đầu tiên (`agent.py`)
+
+**Làm gì**
+- `llm.py`: `call_llm(messages, tools, system)`, phiên dịch 2 chiều (mình ↔ Gemini), giữ `thought_signature` của Gemini 3.
+- `tools.py`: `calculator`, `read_file` (chỉ trong `data/`), `TOOL_SPECS`, `run_tool` (lỗi trả về dạng chữ).
+- `agent.py`: lặp tối đa `MAX_STEPS = 10`; không còn tool_call → dừng.
+
+**Kết quả** — câu "Đội nào có hiệu số cao nhất?" trên `data/epl.csv` (model `gemini-3.5-flash-lite`):
+- Vòng 1: `read_file(epl.csv)`. Vòng 2: gọi `calculator` 6 lần CÙNG LÚC (mỗi đội một phép trừ). Vòng 3: trả lời.
+- Đáp án: Arsenal +13 — ĐÚNG. 3 lần gọi API.
+
+**Vì sao / bài học**
+- LLM tự quyết số vòng và tool nào → đúng định nghĩa agent (code không biết trước sẽ có 3 vòng).
+- LLM có thể gọi nhiều tool trong một vòng (parallel tool calls) → `tool_calls` phải là list.
+
+## 2026-11-26 — Câu hỏi điểm số (Huy tự chạy)
+
+**Làm gì**: "Thắng 3, hòa 1, thua 0 — đội nào điểm cao nhất?"
+
+**Kết quả**: Arsenal 23 điểm — ĐÚNG. Nhưng mất **9 vòng** (giới hạn là 10).
+- Vòng 2: gọi `calculator("max(...)")` → bị chặn (`max` có chữ cái) → vòng 3 tự đổi cách: tính từng đội.
+- Vòng 3–8: mỗi vòng chỉ 1 phép tính, **tuần tự**, dù lần trước nó từng gọi 6 phép cùng lúc.
+
+**Vì sao / bài học**
+- Lỗi dạng chữ giúp agent tự sửa: thấy `max` bị chặn thì đổi chiến lược.
+- Cùng loại câu hỏi, lúc gọi song song lúc tuần tự → hành vi LLM không ổn định; số vòng là thứ phải đo ở eval.
+- Suýt chạm `MAX_STEPS = 10` → giới hạn vòng là thật sự cần, và 10 có thể là hơi sát.
+
+## 2026-11-26 — Bỏ gợi ý tên file trong mô tả tool
+
+**Làm gì**: mô tả tham số `filename` đổi từ `ví dụ 'epl.csv'` (lộ đáp án) thành `ví dụ 'data.txt'`. Một biến duy nhất.
+
+**Kết quả** (câu hiệu số): 4 vòng thay vì 3.
+- Vòng 1: đoán `bongda.csv` → lỗi "Các file đang có: epl.csv".
+- Vòng 2: đọc `epl.csv`. Vòng 3: 6 phép trừ song song. Vòng 4: Arsenal +13 — ĐÚNG.
+
+**Vì sao / bài học**
+- Lần chạy trước "giỏi" một phần nhờ bị nhắc bài trong mô tả tool.
+- Cơ chế "lỗi liệt kê file có sẵn" hoạt động: tốn đúng 1 vòng để tự sửa.
+- Kết quả đúng chưa chắc do agent giỏi — phải kiểm tra context có lộ đáp án không.
+
+## 2026-11-26 — Eval đầu tiên: 5 câu hỏi (`run_eval.py`)
+
+**Làm gì**: 5 câu trong `questions.json`, đáp án tính bằng Python đọc thẳng CSV (không qua LLM). Chấm = câu trả lời chứa đủ các cụm trong `expected`. Kết quả lưu `results/20261126-190659.json`.
+
+**Kết quả**: **5/5 đúng**, mỗi câu đúng 4 vòng, 3 lần gọi tool, không câu nào chạm `MAX_STEPS`. → **Đạt tiêu chí giai đoạn 1.**
+- Câu 4 (bẫy hai đội cùng 7 thắng): nêu đủ Arsenal và Liverpool.
+- Lần này mọi phép tính gộp thành MỘT biểu thức (câu 5 tính cả 6 đội trong 1 lần gọi).
+
+**Vì sao / bài học**
+- **Vòng 1 của cả 5 câu đều phí**: đoán sai tên file. 2/5 câu đoán đúng `data.txt` — chính là ví dụ trong mô tả tool. → LLM chép ví dụ trong mô tả tool; ví dụ cũ thì nhắc bài, ví dụ mới thì dẫn sai. Ví dụ trong mô tả là một "biến" ảnh hưởng hành vi.
+- Cách chấm còn thô: `"19"` khớp `"19.0"` là may; `"5"` sẽ khớp cả `"15"` hay `"2025"`. Câu đúng có thể bị chấm sai và ngược lại → giai đoạn 3 cần chấm chặt hơn.
+- 5/5 trên 6 dòng dữ liệu là bộ test dễ; chưa nói lên nhiều. Cần câu khó hơn và chạy nhiều lần (LLM không ổn định — câu điểm số trước đó mất 9 vòng).
+
+## 2026-11-26 — Đưa danh sách file vào SYSTEM (đổi một biến)
+
+**Làm gì**: thêm dòng `Các file dữ liệu đang có: epl.csv` vào `SYSTEM` (sinh tự động từ `list_data_files()`). Giữ nguyên mọi thứ khác (ví dụ `'data.txt'` trong mô tả tool, model, câu hỏi, cách chấm).
+
+**Kết quả** (`results/20261126-191153.json` so với `20261126-190659.json`):
+
+| | Trước | Sau |
+|---|---|---|
+| Đúng | 5/5 | 5/5 |
+| Vòng / câu | 4 | **3** |
+| Lần gọi tool / câu | 3 | **2** |
+| Tổng lần gọi API | 20 | **15** (−25%) |
+
+Cả 5 câu đọc đúng `epl.csv` ngay vòng 1; không câu nào còn đoán `data.txt`.
+
+**Vì sao / bài học**
+- Đúng dự đoán. Thông tin trong `SYSTEM` thắng ví dụ trong mô tả tool.
+- Đưa thông tin vào context từ đầu rẻ hơn để agent tự mò (mỗi lần mò = 1 lần gọi API).
+- Đây là lần đầu áp dụng "đổi một biến, đo trước/sau" có số liệu.
+- Đánh đổi: danh sách file đọc lúc khởi động → file thêm giữa lúc chạy sẽ không thấy; nhiều file thì `SYSTEM` dài ra.
+
+## 2026-11-26 — Giai đoạn 2: dựng Postgres chỉ-đọc + agent SQL đầu tiên
+
+**Làm gì**
+- Postgres 17 trong Docker (`docker-compose.yml`, port 5434). `db/seed.py`: 4 bảng EPL giả (teams 8, players 48, matches 56, goals 165), `random.seed(42)`.
+- Role `agent_ro`: chỉ `SELECT`, `default_transaction_read_only = on`, `statement_timeout = 5s`.
+- `db/check_readonly.py`: thử mọi kiểu ghi bằng `agent_ro`.
+- `sql_tools.py`: `list_tables`, `describe_table` (cột + 3 dòng mẫu), `run_sql` (tối đa 50 dòng). `sql_agent.py` dùng lại vòng lặp `run_agent` (thêm tham số tool/system).
+
+**Kết quả**
+- Read-only: INSERT/UPDATE/DELETE/DROP/CREATE đều bị chặn; tắt read-only xong vẫn bị chặn bởi quyền (`permission denied`); `pg_sleep(10)` bị huỷ sau 5s.
+- Câu "vua phá lưới": 4 vòng — `list_tables` → `describe_table` ×3 (song song) → 1 câu SQL JOIN 3 bảng → Ben Silva, Liverpool, 14 bàn. ĐÚNG (đối chiếu bằng SQL chạy tay bằng admin).
+
+**Vì sao / bài học**
+- An toàn có 2 lớp ở database: chế độ read-only + không có quyền ghi. Một lớp bị vượt thì còn lớp kia.
+- Agent tự khám phá schema bằng tool (bài học "làm sao biết có gì" từ giai đoạn 1).
+- Agent để database tính (JOIN, GROUP BY, ORDER BY) thay vì kéo dữ liệu về — đúng như mô tả tool gợi ý.
+- `LIMIT 1` có thể giấu trường hợp đồng hạng; lần này không đồng hạng (14 vs 11) nên đúng.
+- Chưa thấy cơ chế tự sửa SQL lỗi hoạt động (SQL đúng ngay lần đầu).
+
+## 2026-11-27 — Thí nghiệm B: bỏ `describe_table` (Huy chạy)
+
+**Làm gì**: câu "Đội nào thắng nhiều trận sân nhà nhất?", chạy 2 lần: đủ 3 tool vs `--no-describe` (chỉ giấu mô tả tool, SYSTEM giữ nguyên).
+
+**Kết quả**
+| | Đủ tool | Không describe_table |
+|---|---|---|
+| Vòng | 5 | 5 |
+| Cách biết tên cột | `describe_table` ×2 | **tự `run_sql` vào `information_schema.columns`** ×2 |
+| Lỗi SQL | 0 | 0 |
+| Trả lời | Liverpool 5 | Chelsea 5 |
+
+Đáp án thật (SQL tay bằng admin): **Liverpool và Chelsea cùng 5** → cả hai lần đều **thiếu một đội**.
+
+**Vì sao / bài học**
+- Agent tự tìm đường vòng: không có tool xem cấu trúc → dùng chính `run_sql` đọc metadata. Không ai dặn. Bỏ tool không làm nó phải đoán.
+- → Thí nghiệm KHÔNG tạo ra lỗi SQL; cơ chế tự sửa vẫn chưa được kiểm chứng.
+- `describe_table` gần như không tiết kiệm vòng ở câu này (5 = 5); chỉ đỡ phải viết SQL metadata.
+- **Lỗi thật lớn hơn**: `ORDER BY ... LIMIT 1` giấu trường hợp đồng hạng. Hai lần chạy chọn hai đội khác nhau (GROUP BY khác nhau → thứ tự đồng hạng khác nhau). Câu trả lời trông chắc chắn nhưng sai một nửa.
+- Cùng loại bẫy với câu 4 giai đoạn 1 (Arsenal/Liverpool cùng 7 thắng) — agent CSV qua được, agent SQL trượt vì `LIMIT 1`.
+- Không chạy SQL tay để đối chiếu thì sẽ không phát hiện được → ground truth bắt buộc.
+
+## 2026-11-27 — Thí nghiệm 2: dặn về đồng hạng trong SYSTEM
+
+**Làm gì**: nối vào cuối `SYSTEM` một câu (`TIE_HINT`): "Khi tìm lớn nhất/nhỏ nhất, phải xử lý đồng hạng: không dùng LIMIT 1, hãy lấy mọi dòng bằng giá trị đó." Một biến duy nhất. Cùng câu "Đội nào thắng nhiều trận sân nhà nhất?", 3 lần mỗi cấu hình (`experiments/tie_hint.py`, log: `tie_hint_baseline.log`, `tie_hint.log`).
+
+**Kết quả**
+| | Không dặn | Có dặn |
+|---|---|---|
+| Nêu đủ Liverpool + Chelsea | **0/3** (cộng 2 lần trước: 0/5) | **3/3** |
+| SQL | `ORDER BY ... LIMIT 1` | CTE + `WHERE wins = (SELECT MAX(wins) ...)` |
+| Vòng | 5 | 5 |
+
+**Vì sao / bài học**
+- Một câu trong context sửa được lỗi im lặng mà model mắc 5/5 lần → vấn đề nằm ở context, không cần đổi model (chưa thử đổi model để đối chứng).
+- SQL agent viết đúng cách Huy đề xuất (tìm MAX rồi lấy mọi đội bằng MAX).
+- Cái giá: không tốn thêm vòng nào.
+- Cảnh báo: câu dặn nói thẳng "không dùng LIMIT 1" → có thể làm hỏng câu hỏi cần đúng N dòng (vd. "top 3"). Chưa kiểm tra. Cần bộ câu hỏi đa dạng trước khi để mặc định.
+
+## 2026-11-27 — Lỗi 429: quy tắc "4xx thì không thử lại" sai ở trường hợp biên
+
+**Làm gì / kết quả**: chạy 3 câu liên tiếp → `429 RESOURCE_EXHAUSTED`, giới hạn gói miễn phí **15 request/phút** cho `gemini-3.5-flash-lite`. `call_llm` coi mọi 4xx là dừng → thí nghiệm chết giữa chừng.
+
+**Sửa**: 429 → đợi 30s rồi thử lại (giới hạn tính theo phút); 4xx khác vẫn dừng ngay. Lần chạy lại: gặp một 429 và một 503, cả hai tự hồi phục.
+
+**Bài học**: 429 là 4xx nhưng là lỗi tạm thời (gọi quá nhanh), không phải request sai. Quy tắc đơn giản sai ở trường hợp biên; chỉ chạy thật mới lộ ra.
+
+## 2026-11-27 — Eval SQL 10 câu: có / không `TIE_HINT` (Huy chạy)
+
+**Làm gì**: `sql_questions.json` (10 câu, có nhãn), đáp án từ `db/truth.sql`. `python run_eval.py --sql` và `--sql --tie-hint`, mỗi cấu hình 1 lần.
+
+**Kết quả** (`results/20261127-093806-sql.json`, `results/20261127-094251-sql-tiehint.json`)
+| | Không dặn | Có dặn |
+|---|---|---|
+| Đúng | 9/10 (sai câu 4, đồng hạng) | **10/10** |
+| Tổng vòng | 44 | 49 |
+| Câu 5 top-3 | `LIMIT 3` → đúng | `DENSE_RANK() <= 3` → đúng (không bị hỏng) |
+| Lỗi tự sửa | 0 | **2** |
+
+**Tự sửa lỗi — lần đầu thấy, đạt tiêu chí giai đoạn 2**
+- Câu 3 (có dặn): SQL lỗi `relation "max_g" does not exist` (nhầm tên cột với tên CTE) → vòng sau chạy một câu thăm dò (top 5) → vòng sau nữa viết lại đúng. +2 vòng.
+- Câu 8 (có dặn): gọi `run_sql` với tham số sai tên `queries` → lỗi `unexpected keyword argument 'queries'` (từ `run_tool`) → vòng sau sửa thành `query`. +1 vòng.
+
+**Vì sao / bài học**
+- `TIE_HINT` sửa câu đồng hạng và KHÔNG làm hỏng câu top-N: model tự chọn `DENSE_RANK` (đồng hạng vẫn được tính) thay vì cấm hẳn giới hạn số dòng.
+- Cái giá: +5 vòng / 10 câu. Phần lớn do SQL phức tạp hơn (CTE, window function) → dễ lỗi hơn → tốn vòng sửa.
+- Bẫy trùng tên (câu 3): cả hai cấu hình đều `GROUP BY p.player_id` → qua bẫy.
+- Câu 10: agent trả `40.61`, chấm `"40.6"` khớp nhờ chuỗi con — đúng do may. Cách chấm vẫn thô.
+- Mới 1 lần mỗi cấu hình; chênh 9 vs 10 là đúng 1 câu đã biết trước. Cần chạy lặp ở giai đoạn 3.
+
+**Quyết định**: bật `TIE_HINT` mặc định cho agent SQL (Huy chọn). Cấu hình cũ vẫn chạy được bằng `--no-tie-hint` để so sánh về sau.
+
+## 2026-11-27 — Giai đoạn 3: thước đo mới + baseline
+
+**Làm gì**
+- `eval_questions.json`: 20 câu (thêm bẫy LEFT JOIN, trùng tên Kai Silva ở câu trẻ nhất, đồng hạng tháng 9/10). Schema mới: `names` (phải có), `numbers` (so theo giá trị ±0.05), `forbidden` (không được có). Đáp án: `db/truth.sql`.
+- `eval3.py`: chạy mỗi câu N lần, chấm chặt, đếm vòng / lần gọi API / token (`llm.USAGE`), lưu toàn bộ `messages` vào `results/stage3/<giờ>-<nhãn>/traces/`.
+- Bộ chấm mới bắt được lỗi bộ chấm cũ bỏ sót: "1165 bàn" không còn khớp 165; "41%" không còn khớp 40.6.
+
+**Baseline** (`results/stage3/20261127-100015-baseline`, cấu hình mặc định, 20 câu × 3)
+- Đúng **60/60 (100%)**, vòng TB 4.57, token TB 2603, 0 lỗi.
+- 237 lần gọi tool: `describe_table` 110, `list_tables` 60, `run_sql` 67 → **72% chỉ để khám phá schema**.
+- Câu 9 (London) đắt nhất: TB 7 vòng, một lần 9 vòng (thử 4 câu SQL khác nhau).
+
+**Bài học**
+- 100% = chạm trần (ceiling effect): bộ câu hỏi không còn phân biệt được cấu hình tốt/kém về độ chính xác → biến cần thử phải nhắm vào chi phí, hoặc cần câu khó hơn.
+
+## 2026-11-27 — Thí nghiệm: schema trong SYSTEM — DỪNG GIỮA CHỪNG
+
+**Làm gì**: nối `sql_tools.schema_overview()` (đúng nội dung list_tables + describe_table cho cả 4 bảng, ~400 token) vào SYSTEM, kèm câu "không cần gọi list_tables/describe_table". Tool giữ nguyên. Cờ `--schema-in-system`.
+
+**Kết quả**: chạy được 12/60 lần thì gặp `429 ... requests per day limit`, **hạn mức 500 request/ngày/model** của gói miễn phí (baseline đã dùng ~275). Dừng lần chạy.
+
+12 lần hợp lệ (câu 1–5), so với baseline cùng câu:
+| Câu | Vòng trước → sau | Token trước → sau |
+|---|---|---|
+| 1 | 4 → 2 | 1879 → 1771 |
+| 2 | 4 → 2 | 1740 → 1768 |
+| 3 | 4 → 2 | 2287 → 2062 |
+| 4 | 5 → 2 | 2872 → 1994 |
+| 5 | 4.7 → 3 | 2830 → 3406 |
+Đúng 12/12.
+
+**Vì sao / bài học (tạm, chưa đủ dữ liệu)**
+- Số vòng giảm một nửa như dự đoán; token **gần như không giảm** — SYSTEM dài thêm ~400 token và được gửi lại ở MỌI lần gọi, ăn gần hết phần tiết kiệm.
+- → "Ít lần gọi hơn" chưa chắc "rẻ hơn". Phải đo token, không chỉ đếm vòng.
+- Chi phí eval là có thật: 20 câu × 3 lần ≈ 275 request ≈ hơn nửa hạn mức một ngày. Mỗi ngày chỉ đo được ~1 cấu hình đầy đủ.
+
+## 2026-11-27 — Chạy lại thí nghiệm lúc 11:07: hỏng vì kết luận vội về hạn mức
+
+**Làm gì**: gọi thử 1 request thấy OK → kết luận "hạn mức đã hồi" → chạy lại đủ `--schema-in-system`.
+
+**Kết quả**: 1/60 lần hợp lệ. Hạn mức ngày chỉ còn vài request. Mỗi lần sau gặp 429 theo ngày, `call_llm` vẫn đợi 30s × 3 lần → ~45 phút không thu được gì. Đã dừng.
+
+**Vì sao / bài học**
+- Một request thành công ≠ còn đủ hạn mức. Muốn biết còn bao nhiêu thì xem trang usage của AI Studio, hoặc đợi tới giờ reset (nửa đêm Pacific ≈ 15:00 giờ VN).
+- Hai lỗi thiết kế, đã sửa:
+  - `call_llm`: 429 có `PerDay` → ném `DailyQuotaExceeded` ngay, không đợi 30s.
+  - `eval3.py`: bắt `DailyQuotaExceeded` → dừng cả lần eval, vẫn lưu các lần đã chạy, ghi `stopped_by_daily_quota` vào summary.
+- Kiểm tra: chạy thử khi đang hết hạn mức → dừng trong vài giây thay vì 45 phút.

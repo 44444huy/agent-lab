@@ -1,0 +1,21 @@
+{
+  "id": 6,
+  "rep": 2,
+  "tags": [
+    "khó",
+    "sân-nhà-khách"
+  ],
+  "ok": false,
+  "problems": [
+    "không có câu trả lời"
+  ],
+  "answer": null,
+  "steps": 0,
+  "tool_calls": 0,
+  "api_calls": 2,
+  "tokens": 2579,
+  "seconds": 124.0,
+  "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \\n* Q",
+  "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?",
+  "messages": []
+}

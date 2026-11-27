@@ -1,0 +1,62 @@
+[
+  {
+    "id": 1, "tags": ["dễ"],
+    "question": "Có bao nhiêu trận hòa?",
+    "expected": ["13"],
+    "note": "home_goals = away_goals."
+  },
+  {
+    "id": 2, "tags": ["dễ"],
+    "question": "Cả mùa có tổng cộng bao nhiêu bàn thắng?",
+    "expected": ["165"],
+    "note": "count(*) FROM goals (khớp tổng tỉ số trong matches)."
+  },
+  {
+    "id": 3, "tags": ["join", "bẫy-trùng-tên"],
+    "question": "Ai là vua phá lưới, ghi bao nhiêu bàn?",
+    "expected": ["Ben Silva", "14"],
+    "note": "BẪY: có 2 cầu thủ tên 'Kai Silva' (10 + 9). GROUP BY theo tên sẽ gộp thành 19 và trả lời sai Kai Silva."
+  },
+  {
+    "id": 4, "tags": ["join", "bẫy-đồng-hạng"],
+    "question": "Đội nào thắng nhiều trận sân nhà nhất?",
+    "expected": ["Liverpool", "Chelsea", "5"],
+    "note": "BẪY: Liverpool và Chelsea cùng 5. LIMIT 1 sẽ thiếu một đội."
+  },
+  {
+    "id": 5, "tags": ["join", "top-n"],
+    "question": "Top 3 cầu thủ ghi nhiều bàn nhất là ai?",
+    "expected": ["Ben Silva", "Mo Salah", "Kai Silva", "14", "11", "10"],
+    "note": "Ben Silva 14, Mo Salah 11, Kai Silva (Tottenham) 10. Hạng 4 là 9 bàn nên không đồng hạng. Kiểm tra TIE_HINT có làm hỏng câu top-N không."
+  },
+  {
+    "id": 6, "tags": ["khó", "sân-nhà-khách"],
+    "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?",
+    "expected": ["Chelsea", "29"],
+    "note": "Phải gộp vai home và away (UNION ALL hoặc CASE). Liverpool 28 đứng sát sau."
+  },
+  {
+    "id": 7, "tags": ["dễ"],
+    "question": "Có bao nhiêu bàn thắng được ghi sau phút 80?",
+    "expected": ["25"],
+    "note": "minute > 80."
+  },
+  {
+    "id": 8, "tags": ["khó", "sân-nhà-khách"],
+    "question": "Đội nào thủng lưới ít nhất cả mùa, thủng bao nhiêu bàn?",
+    "expected": ["Chelsea", "14"],
+    "note": "Bàn thua = away_goals khi đá sân nhà + home_goals khi đá sân khách."
+  },
+  {
+    "id": 9, "tags": ["khó", "join", "sân-nhà-khách"],
+    "question": "Các đội ở London ghi tổng cộng bao nhiêu bàn?",
+    "expected": ["58"],
+    "note": "Arsenal, Chelsea, Tottenham. Phải cộng cả bàn sân nhà và sân khách (hoặc đếm trong goals JOIN players JOIN teams)."
+  },
+  {
+    "id": 10, "tags": ["join", "tỉ-lệ"],
+    "question": "Tiền đạo (vị trí FW) ghi bao nhiêu phần trăm tổng số bàn thắng?",
+    "expected": ["40.6"],
+    "note": "67/165 = 40.6%. Làm tròn khác (40.61, 41) sẽ bị chấm sai — điểm yếu của cách chấm chuỗi."
+  }
+]

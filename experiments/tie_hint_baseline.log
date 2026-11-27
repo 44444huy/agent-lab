@@ -1,0 +1,81 @@
+
+===== tie_hint=False · lần 1
+[vòng 1] list_tables({}) -> 'goals, matches, players, teams'
+[vòng 2] describe_table({'table': 'matches'}) -> 'Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n\n3 dòng mẫu:\nm'
+[vòng 3] describe_table({'table': 'teams'}) -> 'Cột:\n- team_id: integer\n- name: text\n- city: text\n- founded: integer\n\n3 dòng mẫu:\nteam_id | name | city | founded\n1 | Arsenal | London | 1886\n2 | Live'
+[vòng 4] run_sql({'query': 'SELECT t.name, COUNT(*) as home_wins\nFROM matches m\nJOIN teams t ON m.home_team_id = t.team_id\nWHERE m.home_goals > m.away_goals\nGROUP BY t.name\nORDER BY home_wins DESC\nLIMIT 1;'}) -> 'name | home_wins\nLiverpool | 5'
+
+[vòng 5] TRẢ LỜI: Đội thắng nhiều trận sân nhà nhất là **Liverpool** với **5** trận thắng.
+
+===== tie_hint=False · lần 2
+[vòng 1] list_tables({}) -> 'goals, matches, players, teams'
+[vòng 2] describe_table({'table': 'matches'}) -> 'Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n\n3 dòng mẫu:\nm'
+[vòng 3] describe_table({'table': 'teams'}) -> 'Cột:\n- team_id: integer\n- name: text\n- city: text\n- founded: integer\n\n3 dòng mẫu:\nteam_id | name | city | founded\n1 | Arsenal | London | 1886\n2 | Live'
+[vòng 4] run_sql({'query': 'SELECT t.name, COUNT(*) AS home_wins\nFROM matches m\nJOIN teams t ON m.home_team_id = t.team_id\nWHERE m.home_goals > m.away_goals\nGROUP BY t.team_id, t.name\nORDER BY home_wins DESC\nLIMIT 1;'}) -> 'name | home_wins\nChelsea | 5'
+
+[vòng 5] TRẢ LỜI: Đội thắng nhiều trận sân nhà nhất là **Chelsea** với **5** chiến thắng.
+
+===== tie_hint=False · lần 3
+[vòng 1] list_tables({}) -> 'goals, matches, players, teams'
+[vòng 2] describe_table({'table': 'matches'}) -> 'Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n\n3 dòng mẫu:\nm'
+[vòng 3] describe_table({'table': 'teams'}) -> 'Cột:\n- team_id: integer\n- name: text\n- city: text\n- founded: integer\n\n3 dòng mẫu:\nteam_id | name | city | founded\n1 | Arsenal | London | 1886\n2 | Live'
+[vòng 4] run_sql({'query': 'SELECT t.name, COUNT(*) AS home_wins\nFROM matches m\nJOIN teams t ON m.home_team_id = t.team_id\nWHERE m.home_goals > m.away_goals\nGROUP BY t.name\nORDER BY home_wins DESC\nLIMIT 1;'}) -> 'name | home_wins\nLiverpool | 5'
+
+[vòng 5] TRẢ LỜI: Đội thắng nhiều trận sân nhà nhất là **Liverpool** với **5** trận thắng.
+
+===== tie_hint=True · lần 1
+Traceback (most recent call last):
+  File "E:\Agent-lab\experiments\tie_hint.py", line 18, in <module>
+    r = run_sql_agent(QUESTION, tie_hint=tie_hint)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\sql_agent.py", line 33, in run_sql_agent
+    return run_agent(question, tool_specs=specs, run=sql_tools.run_tool, system=system)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\agent.py", line 23, in run_agent
+    reply = call_llm(messages, tools=tool_specs, system=system)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\llm.py", line 87, in call_llm
+    response = client.models.generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\models.py", line 6169, in generate_content
+    return self._generate_content_with_continuation(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\models.py", line 6045, in _generate_content_with_continuation
+    response = self._generate_content(
+               ^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\models.py", line 4573, in _generate_content
+    response = self._api_client.request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\_api_client.py", line 2374, in request
+    response = self._request(http_request, http_options, stream=False)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\_api_client.py", line 2150, in _request
+    return self._retry(self._request_once, http_request, stream)  # type: ignore[no-any-return]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\tenacity\__init__.py", line 470, in __call__
+    do = self.iter(retry_state=retry_state)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\tenacity\__init__.py", line 371, in iter
+    result = action(retry_state)
+             ^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\tenacity\__init__.py", line 413, in exc_check
+    raise retry_exc.reraise()
+          ^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\tenacity\__init__.py", line 184, in reraise
+    raise self.last_attempt.result()
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Programs\Python\Python311\Lib\concurrent\futures\_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Lenovo\AppData\Local\Programs\Python\Python311\Lib\concurrent\futures\_base.py", line 401, in __get_result
+    raise self._exception
+  File "E:\Agent-lab\.venv\Lib\site-packages\tenacity\__init__.py", line 473, in __call__
+    result = fn(*args, **kwargs)
+             ^^^^^^^^^^^^^^^^^^^
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\_api_client.py", line 2127, in _request_once
+    errors.APIError.raise_for_response(response)
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\errors.py", line 187, in raise_for_response
+    cls.raise_error(response.status_code, response_json, response)
+  File "E:\Agent-lab\.venv\Lib\site-packages\google\genai\errors.py", line 216, in raise_error
+    raise ClientError(status_code, response_json, response)
+google.genai.errors.ClientError: 429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 15, model: gemini-3.5-flash-lite, description: Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.\nPlease retry in 1.477473113s.', 'status': 'RESOURCE_EXHAUSTED', 'details': [{'@type': 'type.googleapis.com/google.rpc.Help', 'links': [{'description': 'Learn more about Gemini API quotas', 'url': 'https://aistudio.google.com/docs/rate-limits'}]}, {'@type': 'type.googleapis.com/google.rpc.QuotaFailure', 'violations': [{'description': 'Generate content requests per minute limit exceeded on Free Tier. See https://aistudio.google.com/docs/rate-limits.', 'quotaMetric': 'generativelanguage.googleapis.com/generate_content_free_tier_requests', 'quotaId': 'GenerateRequestsPerMinutePerProjectPerModel-FreeTier', 'quotaDimensions': {'location': 'global', 'model': 'gemini-3.5-flash-lite'}, 'quotaValue': '15'}]}, {'@type': 'type.googleapis.com/google.rpc.RetryInfo', 'retryDelay': '1s'}]}}
