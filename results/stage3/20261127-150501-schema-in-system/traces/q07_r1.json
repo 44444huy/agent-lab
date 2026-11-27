@@ -1,0 +1,46 @@
+{
+  "id": 7,
+  "rep": 1,
+  "tags": [
+    "dễ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Có **25** bàn thắng được ghi sau phút 80.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1786,
+  "seconds": 1.3,
+  "error": null,
+  "question": "Có bao nhiêu bàn thắng được ghi sau phút 80?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Có bao nhiêu bàn thắng được ghi sau phút 80?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT COUNT(*) AS total_goals FROM goals WHERE minute > 80;"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "total_goals\n25"
+    },
+    {
+      "role": "assistant",
+      "content": "Có **25** bàn thắng được ghi sau phút 80.",
+      "tool_calls": []
+    }
+  ]
+}

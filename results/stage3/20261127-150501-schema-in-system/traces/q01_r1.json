@@ -1,0 +1,46 @@
+{
+  "id": 1,
+  "rep": 1,
+  "tags": [
+    "dễ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Có **13** trận hòa trong cơ sở dữ liệu.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1762,
+  "seconds": 1.9,
+  "error": null,
+  "question": "Có bao nhiêu trận hòa?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Có bao nhiêu trận hòa?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT COUNT(*) FROM matches WHERE home_goals = away_goals"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "count\n13"
+    },
+    {
+      "role": "assistant",
+      "content": "Có **13** trận hòa trong cơ sở dữ liệu.",
+      "tool_calls": []
+    }
+  ]
+}

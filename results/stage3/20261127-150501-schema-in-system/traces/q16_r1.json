@@ -1,0 +1,46 @@
+{
+  "id": 16,
+  "rep": 1,
+  "tags": [
+    "join"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội ghi nhiều bàn nhất khi đá sân khách là **Liverpool** với **13** bàn.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2005,
+  "seconds": 1.4,
+  "error": null,
+  "question": "Đội nào ghi nhiều bàn nhất khi đá sân khách, bao nhiêu bàn?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào ghi nhiều bàn nhất khi đá sân khách, bao nhiêu bàn?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT t.name AS team_name, SUM(m.away_goals) AS total_away_goals\nFROM matches m\nJOIN teams t ON m.away_team_id = t.team_id\nGROUP BY t.team_id, t.name\nHAVING SUM(m.away_goals) = (\n    SELECT MAX(away_sum)\n    FROM (\n        SELECT SUM(away_goals) AS away_sum\n        FROM matches\n        GROUP BY away_team_id\n    ) sub\n);"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "team_name | total_away_goals\nLiverpool | 13"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội ghi nhiều bàn nhất khi đá sân khách là **Liverpool** với **13** bàn.",
+      "tool_calls": []
+    }
+  ]
+}

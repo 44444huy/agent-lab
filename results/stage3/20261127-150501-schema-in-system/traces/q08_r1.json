@@ -1,0 +1,47 @@
+{
+  "id": 8,
+  "rep": 1,
+  "tags": [
+    "khó",
+    "sân-nhà-khách"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội thủng lưới ít nhất cả mùa là **Chelsea** với **14** bàn thua.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2086,
+  "seconds": 1.7,
+  "error": null,
+  "question": "Đội nào thủng lưới ít nhất cả mùa, thủng bao nhiêu bàn?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào thủng lưới ít nhất cả mùa, thủng bao nhiêu bàn?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH conceded AS (\n    SELECT home_team_id AS team_id, away_goals AS goals_against FROM matches\n    UNION ALL\n    SELECT away_team_id AS team_id, home_goals AS goals_against FROM matches\n),\nteam_conceded AS (\n    SELECT t.name, SUM(c.goals_against) AS total_conceded\n    FROM conceded c\n    JOIN teams t ON c.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT name, total_conceded\nFROM team_conceded\nWHERE total_conceded = (SELECT MIN(total_conceded) FROM team_conceded);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | total_conceded\nChelsea | 14"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội thủng lưới ít nhất cả mùa là **Chelsea** với **14** bàn thua.",
+      "tool_calls": []
+    }
+  ]
+}

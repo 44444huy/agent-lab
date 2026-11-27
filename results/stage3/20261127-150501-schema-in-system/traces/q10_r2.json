@@ -1,0 +1,47 @@
+{
+  "id": 10,
+  "rep": 2,
+  "tags": [
+    "join",
+    "tỉ-lệ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Tiền đạo (vị trí FW) đã ghi **67** bàn trên tổng số 165 bàn thắng, chiếm **40.61%** tổng số bàn thắng.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1999,
+  "seconds": 31.7,
+  "error": null,
+  "question": "Tiền đạo (vị trí FW) ghi bao nhiêu phần trăm tổng số bàn thắng?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Tiền đạo (vị trí FW) ghi bao nhiêu phần trăm tổng số bàn thắng?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT \n    ROUND(\n        100.0 * COUNT(CASE WHEN p.position = 'FW' THEN 1 END) / COUNT(*), \n        2\n    ) AS percentage,\n    COUNT(CASE WHEN p.position = 'FW' THEN 1 END) AS fw_goals,\n    COUNT(*) AS total_goals\nFROM goals g\nJOIN players p ON g.player_id = p.player_id"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "percentage | fw_goals | total_goals\n40.61 | 67 | 165"
+    },
+    {
+      "role": "assistant",
+      "content": "Tiền đạo (vị trí FW) đã ghi **67** bàn trên tổng số 165 bàn thắng, chiếm **40.61%** tổng số bàn thắng.",
+      "tool_calls": []
+    }
+  ]
+}

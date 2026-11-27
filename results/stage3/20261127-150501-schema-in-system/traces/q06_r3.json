@@ -1,0 +1,47 @@
+{
+  "id": 6,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "sân-nhà-khách"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội có nhiều điểm nhất là **Chelsea** với **29 điểm**.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2322,
+  "seconds": 2.0,
+  "error": null,
+  "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Tính điểm theo luật thắng 3, hòa 1, thua 0 (cả sân nhà lẫn sân khách). Đội nào nhiều điểm nhất, bao nhiêu điểm?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH match_points AS (\n    SELECT \n        home_team_id AS team_id,\n        CASE \n            WHEN home_goals > away_goals THEN 3\n            WHEN home_goals = away_goals THEN 1\n            ELSE 0\n        END AS pts\n    FROM matches\n    UNION ALL\n    SELECT \n        away_team_id AS team_id,\n        CASE \n            WHEN away_goals > home_goals THEN 3\n            WHEN away_goals = home_goals THEN 1\n            ELSE 0\n        END AS pts\n    FROM matches\n),\nteam_totals AS (\n    SELECT \n        t.name,\n        SUM(mp.pts) AS total_points\n    FROM match_points mp\n    JOIN teams t ON mp.team_id = t.team_id\n    GROUP BY t.name\n),\nranked_teams AS (\n    SELECT \n        name,\n        total_points,\n        RANK() OVER (ORDER BY total_points DESC) as rk\n    FROM team_totals\n)\nSELECT name, total_points\nFROM ranked_teams\nWHERE rk = 1;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | total_points\nChelsea | 29"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội có nhiều điểm nhất là **Chelsea** với **29 điểm**.",
+      "tool_calls": []
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "id": 13,
+  "rep": 1,
+  "tags": [
+    "tỉ-lệ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Trung bình mỗi trận có **2.95** bàn thắng (tổng cộng 165 bàn qua 56 trận đấu).",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1869,
+  "seconds": 31.7,
+  "error": null,
+  "question": "Trung bình mỗi trận có bao nhiêu bàn thắng?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Trung bình mỗi trận có bao nhiêu bàn thắng?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT ROUND(AVG(home_goals + away_goals), 2) AS avg_goals, COUNT(*) AS total_matches, SUM(home_goals + away_goals) AS total_goals FROM matches"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "avg_goals | total_matches | total_goals\n2.95 | 56 | 165"
+    },
+    {
+      "role": "assistant",
+      "content": "Trung bình mỗi trận có **2.95** bàn thắng (tổng cộng 165 bàn qua 56 trận đấu).",
+      "tool_calls": []
+    }
+  ]
+}

@@ -236,3 +236,30 @@ Cả 5 câu đọc đúng `epl.csv` ngay vòng 1; không câu nào còn đoán `
   - `call_llm`: 429 có `PerDay` → ném `DailyQuotaExceeded` ngay, không đợi 30s.
   - `eval3.py`: bắt `DailyQuotaExceeded` → dừng cả lần eval, vẫn lưu các lần đã chạy, ghi `stopped_by_daily_quota` vào summary.
 - Kiểm tra: chạy thử khi đang hết hạn mức → dừng trong vài giây thay vì 45 phút.
+
+## 2026-11-27 — Chạy đủ `--schema-in-system` lúc 15:05: 60/60, ít vòng hơn một nửa, rẻ hơn 17%
+
+**Làm gì**: đổi MỘT biến: đưa sẵn cấu trúc 4 bảng vào SYSTEM (`--schema-in-system`). Chạy đủ 20 câu × 3 lần sau giờ reset hạn mức. So sánh: `python compare.py baseline schema-in-system`.
+
+**Kết quả** (baseline → schema-in-system, 60 lần hợp lệ mỗi bên, 0 lỗi):
+| Chỉ số | Trước | Sau | Đổi |
+|---|---|---|---|
+| Đúng | 100% | 100% | = |
+| Vòng / gọi API TB | 4.57 | 2.15 | −53% |
+| Token TB | 2603 | 2168 | −17% |
+| Token / gọi API | 570 | 1008 | +77% |
+
+Token giảm nhiều nhất ở câu nhiều vòng (câu 9: 4827 → 2995, −38%; câu 4, 12: −30%). Token TĂNG ở câu vốn đã ngắn (câu 2, 7, 18: +1–3%) và câu 19 (+12%).
+
+**Vì sao (đọc trace)**
+- Baseline luôn mở đầu bằng `list_tables` + 2–3 lần `describe_table`. Có schema trong SYSTEM thì agent viết `run_sql` ngay ở vòng 1.
+- Mỗi lần gọi nặng hơn (SYSTEM dài thêm ~400 token, gửi lại MỌI lần), nhưng bớt được 2–3 lần gọi, mỗi lần mang theo cả lịch sử ngày càng dài → tổng vẫn giảm. Câu ngắn (baseline 4 vòng, không có gì để bớt thêm) thì phần SYSTEM dài ăn hết phần tiết kiệm → hoà hoặc hơi tăng.
+- Câu 19 (+12%): cả 3 lần, vòng 1 gọi `run_sql` với tham số **`queries`** (danh sách) thay vì `query` → lỗi → vòng 2 tự sửa. Baseline không gặp lần nào. Giả thuyết: baseline đã "tập" gọi tool 3 lần trước khi gọi `run_sql`; ở đây `run_sql` là lần gọi tool đầu tiên. Lỗi là thông tin nên agent tự sửa được, nhưng tốn 1 vòng.
+- Câu 9 baseline lần 1 tốn 9 vòng: SQL đầu đếm cả bàn của đối thủ trong trận có đội London (65+38) rồi mới tự sửa ra 58. Bản schema-in-system đi thẳng tới 58 trong 2–3 vòng.
+
+**Bài học**
+- Lần đo tạm sáng nay (12 lần, câu 1–5) kết luận "token gần như không giảm" — đủ 60 lần thì giảm 17%. Đo trên mẫu nhỏ dễ kết luận sai; câu 5 lúc đó bị kéo lên bởi một lần chạy dài.
+- Với gói miễn phí, thứ khan hiếm nhất là **số request** (15/phút, 500/ngày), không phải token. Giảm 53% số request = mỗi ngày chạy được gấp đôi số thí nghiệm.
+- Giới hạn: schema này chỉ 4 bảng. Database hàng trăm bảng thì không nhét hết vào SYSTEM được → vẫn cần `list_tables` / `describe_table` (hoặc chỉ đưa bảng liên quan).
+
+**Quyết định**: GIỮ, bật mặc định (Huy chọn). Tắt bằng `--no-schema-in-system`. Kiểm tra sau khi đổi: câu thắng sân nhà → 2 vòng, đủ cả Chelsea và Liverpool (5 trận).

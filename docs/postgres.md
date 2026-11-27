@@ -76,3 +76,36 @@ cur.fetchmany(3) -> 3 DÒNG tiếp theo    [('Arsenal','London'), ...]
 - `db/check_readonly.py` kiểm tra cả cách vượt rào: tắt lớp 1 (lệnh riêng) rồi `UPDATE` → `permission denied` (lớp 2 chặn). Gộp hai lệnh trong một chuỗi thì chạy chung một giao dịch đã read-only → lớp 1 chặn → chưa kiểm tra được lớp 2.
 - Thêm: `statement_timeout = 5s` huỷ câu chạy quá lâu.
 - Bài học: thiết lập mà chính người bị hạn chế tự tắt được thì không phải lớp bảo vệ thật; viết test an toàn phải thử cả cách vượt rào.
+
+## 6. SQL dùng trong bộ câu khó (ví dụ chạy được: `db/hoc_sql.sql`)
+
+### Thứ tự xử lý và `HAVING`
+```
+FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
+        lọc DÒNG          lọc NHÓM
+```
+- `WHERE` chạy trước khi gom → không biết số đếm của nhóm. `WHERE count(*) >= 3` báo lỗi.
+- `HAVING` chạy sau `GROUP BY` → lọc theo kết quả gom. Hat-trick: `GROUP BY player_id, match_id HAVING count(*) >= 3` → 4 nhóm.
+
+### `COUNT(*)` vs `COUNT(DISTINCT ...)`
+- `goals` lưu mỗi bàn một dòng. `count(*)` = số dòng = số bàn; `count(DISTINCT match_id)` = số trận khác nhau.
+- Ben Silva: 14 bàn, 9 trận. Bàn sau phút 80: 25 bàn trong 22 trận → "% số trận" = 22/56 = 39.3% (đếm bàn ra 44.6% là sai).
+- Mẹo: đề hỏi "bao nhiêu trận / người" mà bảng lưu mỗi sự kiện một dòng → gần như chắc cần `DISTINCT`.
+
+### Window function: tính theo nhóm mà KHÔNG gộp dòng
+- `GROUP BY` gộp nhiều dòng thành một (mất chi tiết). `... OVER (PARTITION BY x ORDER BY y)` giữ mọi dòng, thêm cột tính trên "cửa sổ" của dòng đó.
+- `PARTITION BY` = chia cửa sổ (như GROUP BY nhưng không gộp); `ORDER BY` trong `OVER` = thứ tự trong cửa sổ.
+
+| Hàm | Đồng hạng | Hạng sau |
+|---|---|---|
+| `row_number()` | vẫn khác số (chọn tuỳ ý) | 3 |
+| `rank()` | cùng số | nhảy (1, 1, 3) |
+| `dense_rank()` | cùng số | liền (1, 1, 2) |
+
+`row_number() = 1` giấu đồng hạng y như `LIMIT 1`; `dense_rank() <= 3` giữ đủ top 3 kể cả đồng hạng.
+
+### Gaps-and-islands: chuỗi liên tiếp
+- `stt_tat_ca`: thứ tự trận trong mọi trận của đội (theo ngày).
+- `stt_cung_loai`: thứ tự trận chỉ trong các trận cùng loại (thắng / không thắng).
+- `nhom = stt_tat_ca − stt_cung_loai`: thắng liên tục → cả hai cùng tăng 1 → hiệu không đổi; bị ngắt → `stt_tat_ca` tăng còn `stt_cung_loai` (loại thắng) đứng yên → hiệu nhảy → chuỗi mới có mã mới.
+- Sau đó `GROUP BY nhom` + `count(*)`. Liverpool: chuỗi dài nhất 6 trận (nhóm 5).

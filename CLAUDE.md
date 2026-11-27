@@ -70,11 +70,11 @@ Phân loại là một lần gọi LLM, không phải agent. Chỉ bước sửa
 - `call_llm`: 429 (quá 15 request/phút ở gói miễn phí) giờ đợi 30s rồi thử lại.
 - Bộ câu hỏi SQL: `sql_questions.json` (10 câu, có nhãn: dễ, join, khó, bẫy-đồng-hạng, bẫy-trùng-tên, top-n). Đáp án tính bằng `db/truth.sql` (admin). Chạy: `python run_eval.py --sql [--tie-hint]`.
 - Eval SQL: không dặn 9/10, có `TIE_HINT` 10/10 (top-N không bị hỏng, model dùng DENSE_RANK). Thấy 2 lần tự sửa lỗi (SQL lỗi tên CTE; sai tên tham số tool). Mỗi cấu hình mới chạy 1 lần.
-- Giai đoạn 3 ĐANG LÀM: thước đo `eval3.py` + `eval_questions.json` (20 câu, chấm theo tên/số/cụm cấm), log trong `results/stage3/`. Baseline 60/60, 4.57 vòng, 2603 token. Thí nghiệm `--schema-in-system` dừng ở 12/60 do hết hạn mức ngày.
+- Giai đoạn 3 ĐANG LÀM: thước đo `eval3.py` + `eval_questions.json` (20 câu, chấm theo tên/số/cụm cấm), log trong `results/stage3/`. Baseline 60/60, 4.57 vòng, 2603 token. Thí nghiệm `--schema-in-system` (2026-11-27 15:05, đủ 60/60): đúng 100% = baseline, vòng 4.57 → 2.15 (−53%), token 2603 → 2168 (−17%), token/gọi +77%; câu 19 sinh lỗi sai tên tham số `queries` 3/3 lần (tự sửa). **Schema trong SYSTEM BẬT MẶC ĐỊNH** (2026-11-27); tắt bằng `--no-schema-in-system` (`sql_agent.py`, `eval3.py`; `run_eval.py --sql` cũng dùng mặc định mới). Từ giờ "baseline" mới = TIE_HINT + schema trong SYSTEM; so sánh với run `schema-in-system`.
 - Giới hạn gói miễn phí `gemini-3.5-flash-lite`: **15 request/phút, 500 request/ngày** (theo project + model). Một lần eval 20×3 ≈ 275 request.
 - So sánh hai lần chạy: `python compare.py baseline schema-in-system` (đọc từ traces, loại lần lỗi, liệt kê câu đổi kết quả).
 - Kế hoạch còn lại giai đoạn 3:
-  1. (sau 15:00 VN — giờ reset hạn mức ngày; một request thử thành công KHÔNG có nghĩa là còn đủ hạn mức) chạy lại đủ `--schema-in-system` → `compare.py` → đọc trace giải thích → nhật ký → quyết định giữ hay bỏ. Hết hạn mức ngày thì `eval3.py` tự dừng (`DailyQuotaExceeded`).
+  1. ĐÃ XONG cặp trước/sau đầu tiên (`--schema-in-system`, xem nhật ký). Lưu ý: hạn mức ngày reset ~15:00 VN; một request thử thành công KHÔNG có nghĩa là còn đủ hạn mức; hết hạn mức thì `eval3.py` tự dừng (`DailyQuotaExceeded`). Hôm nay đã dùng ~130 request sau reset.
   2. Phá trần 100%: ĐÃ SOẠN `eval_questions_v2.json` (10 câu khó, id 21–30: window function, DISTINCT, HAVING, lọc ngày, đối đầu, xếp hạng), đáp án `db/truth_v2.sql`. Chạy baseline bộ khó: `python eval3.py --label hard-baseline --questions eval_questions_v2.json` (~180 request). File riêng, không đụng bộ 20 câu cũ.
   3. Thí nghiệm thứ hai trên bộ mới (ứng viên: mức suy nghĩ của Gemini).
   → Xong giai đoạn 3 khi có ≥1 cặp trước/sau đầy đủ + giải thích bằng trace. Sau đó sang giai đoạn 4.

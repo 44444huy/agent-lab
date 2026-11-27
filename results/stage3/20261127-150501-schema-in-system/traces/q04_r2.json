@@ -1,0 +1,47 @@
+{
+  "id": 4,
+  "rep": 2,
+  "tags": [
+    "join",
+    "bẫy-đồng-hạng"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội thắng nhiều trận sân nhà nhất là **Chelsea** và **Liverpool** với cùng **5** trận thắng.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2006,
+  "seconds": 1.8,
+  "error": null,
+  "question": "Đội nào thắng nhiều trận sân nhà nhất?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào thắng nhiều trận sân nhà nhất?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH home_wins AS (\n    SELECT home_team_id AS team_id, COUNT(*) AS wins\n    FROM matches\n    WHERE home_goals > away_goals\n    GROUP BY home_team_id\n),\nmax_wins AS (\n    SELECT MAX(wins) AS max_w FROM home_wins\n)\nSELECT t.name, hw.wins\nFROM home_wins hw\nJOIN teams t ON hw.team_id = t.team_id\nJOIN max_wins mw ON hw.wins = mw.max_w;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | wins\nChelsea | 5\nLiverpool | 5"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội thắng nhiều trận sân nhà nhất là **Chelsea** và **Liverpool** với cùng **5** trận thắng.",
+      "tool_calls": []
+    }
+  ]
+}

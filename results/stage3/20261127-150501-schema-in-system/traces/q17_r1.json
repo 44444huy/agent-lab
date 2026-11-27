@@ -1,0 +1,47 @@
+{
+  "id": 17,
+  "rep": 1,
+  "tags": [
+    "bẫy-đồng-hạng",
+    "ngày-tháng"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Tháng có nhiều bàn thắng nhất là **tháng 9/2026** và **tháng 10/2026** (đồng hạng), mỗi tháng có **46 bàn thắng**.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1985,
+  "seconds": 1.8,
+  "error": null,
+  "question": "Tháng nào có nhiều bàn thắng nhất, bao nhiêu bàn?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Tháng nào có nhiều bàn thắng nhất, bao nhiêu bàn?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT TO_CHAR(m.match_date, 'YYYY-MM') AS month, COUNT(g.goal_id) AS total_goals\nFROM goals g\nJOIN matches m ON g.match_id = m.match_id\nGROUP BY TO_CHAR(m.match_date, 'YYYY-MM')\nORDER BY total_goals DESC;"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "month | total_goals\n2026-09 | 46\n2026-10 | 46\n2026-08 | 38\n2026-11 | 35"
+    },
+    {
+      "role": "assistant",
+      "content": "Tháng có nhiều bàn thắng nhất là **tháng 9/2026** và **tháng 10/2026** (đồng hạng), mỗi tháng có **46 bàn thắng**.",
+      "tool_calls": []
+    }
+  ]
+}

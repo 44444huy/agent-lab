@@ -1,0 +1,47 @@
+{
+  "id": 14,
+  "rep": 2,
+  "tags": [
+    "khó",
+    "sân-nhà-khách"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Arsenal thua tổng cộng **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1996,
+  "seconds": 1.4,
+  "error": null,
+  "question": "Arsenal thua bao nhiêu trận cả mùa (tính cả sân nhà và sân khách)?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Arsenal thua bao nhiêu trận cả mùa (tính cả sân nhà và sân khách)?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT COUNT(*) AS losses\nFROM matches m\nJOIN teams t ON (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)\nWHERE t.name = 'Arsenal' AND (\n    (m.home_team_id = t.team_id AND m.home_goals < m.away_goals) OR\n    (m.away_team_id = t.team_id AND m.away_goals < m.home_goals)\n);"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "losses\n8"
+    },
+    {
+      "role": "assistant",
+      "content": "Arsenal thua tổng cộng **8** trận trong cả mùa giải (tính cả sân nhà và sân khách).",
+      "tool_calls": []
+    }
+  ]
+}
