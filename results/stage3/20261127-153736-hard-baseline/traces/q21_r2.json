@@ -1,0 +1,48 @@
+{
+  "id": 21,
+  "rep": 2,
+  "tags": [
+    "khó",
+    "window-function",
+    "ngày-tháng"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội có chuỗi thắng liên tiếp dài nhất là **Liverpool** với **6 trận** thắng liên tiếp.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2476,
+  "seconds": 1.8,
+  "error": null,
+  "question": "Đội nào có chuỗi thắng liên tiếp dài nhất (xét theo thứ tự ngày thi đấu), dài bao nhiêu trận?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào có chuỗi thắng liên tiếp dài nhất (xét theo thứ tự ngày thi đấu), dài bao nhiêu trận?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH match_results AS (\n    SELECT \n        match_id,\n        match_date,\n        home_team_id AS team_id,\n        CASE WHEN home_goals > away_goals THEN 1 ELSE 0 END AS is_win\n    FROM matches\n    UNION ALL\n    SELECT \n        match_id,\n        match_date,\n        away_team_id AS team_id,\n        CASE WHEN away_goals > home_goals THEN 1 ELSE 0 END AS is_win\n    FROM matches\n),\nranked_matches AS (\n    SELECT \n        team_id,\n        match_date,\n        match_id,\n        is_win,\n        ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY match_date, match_id) as rn,\n        SUM(CASE WHEN is_win = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY team_id ORDER BY match_date, match_id) as grp\n    FROM match_results\n),\nstreaks AS (\n    SELECT \n        team_id,\n        COUNT(*) as streak_length\n    FROM ranked_matches\n    WHERE is_win = 1\n    GROUP BY team_id, grp\n)\nSELECT \n    t.name AS team_name,\n    s.streak_length\nFROM streaks s\nJOIN teams t ON s.team_id = t.team_id\nWHERE s.streak_length = (SELECT MAX(streak_length) FROM streaks);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "team_name | streak_length\nLiverpool | 6"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội có chuỗi thắng liên tiếp dài nhất là **Liverpool** với **6 trận** thắng liên tiếp.",
+      "tool_calls": []
+    }
+  ]
+}

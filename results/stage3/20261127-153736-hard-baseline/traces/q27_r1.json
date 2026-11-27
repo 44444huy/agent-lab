@@ -1,0 +1,48 @@
+{
+  "id": 27,
+  "rep": 1,
+  "tags": [
+    "khó",
+    "sân-nhà-khách",
+    "ngày-tháng"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Trong tháng 10/2026, đội có hiệu số bàn thắng bại cao nhất là **Chelsea** với hiệu số **+6**.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2350,
+  "seconds": 1.9,
+  "error": null,
+  "question": "Trong tháng 10/2026, đội nào có hiệu số bàn thắng bại cao nhất, hiệu số bao nhiêu?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Trong tháng 10/2026, đội nào có hiệu số bàn thắng bại cao nhất, hiệu số bao nhiêu?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH team_matches AS (\n    SELECT \n        home_team_id AS team_id,\n        home_goals AS goals_for,\n        away_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n    \n    UNION ALL\n    \n    SELECT \n        away_team_id AS team_id,\n        away_goals AS goals_for,\n        home_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n),\nteam_diff AS (\n    SELECT \n        t.name,\n        SUM(tm.goals_for - tm.goals_against) AS goal_difference\n    FROM team_matches tm\n    JOIN teams t ON tm.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT name, goal_difference\nFROM team_diff\nWHERE goal_difference = (SELECT MAX(goal_difference) FROM team_diff);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | goal_difference\nChelsea | 6"
+    },
+    {
+      "role": "assistant",
+      "content": "Trong tháng 10/2026, đội có hiệu số bàn thắng bại cao nhất là **Chelsea** với hiệu số **+6**.",
+      "tool_calls": []
+    }
+  ]
+}

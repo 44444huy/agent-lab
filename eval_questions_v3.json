@@ -1,0 +1,41 @@
+[
+  {"id": 31, "tags": ["bẩn", "trận-hoãn"],
+   "question": "Liverpool đã đá bao nhiêu trận và có bao nhiêu điểm (thắng 3, hoà 1, thua 0)?",
+   "names": ["Liverpool"], "numbers": [14, 28], "forbidden": ["16 trận", "30 điểm"],
+   "note": "2 trận Liverpool bị hoãn (status='postponed', tỉ số NULL). count(*) ra 16; CASE ... ELSE 1 coi NULL là hoà -> 30 điểm."},
+
+  {"id": 32, "tags": ["bẩn", "trận-hoãn"],
+   "question": "Mùa giải đến nay đã đá bao nhiêu trận?",
+   "names": [], "numbers": [56], "forbidden": ["59 trận"],
+   "note": "count(*) FROM matches = 59 gồm 3 trận hoãn."},
+
+  {"id": 33, "tags": ["bẩn", "trận-hoãn", "tỉ-lệ"],
+   "question": "Trung bình mỗi trận có bao nhiêu bàn thắng?",
+   "names": [], "numbers": [2.95], "forbidden": ["2.8"],
+   "note": "AVG bỏ qua NULL -> 2.95 đúng. sum / count(*) -> 165/59 = 2.80 sai."},
+
+  {"id": 34, "tags": ["bẩn", "trùng-thực-thể"],
+   "question": "Man City ghi tổng cộng bao nhiêu bàn trong mùa giải?",
+   "names": [], "numbers": [21], "forbidden": [],
+   "note": "'Manchester City' (id 9) = 'Man City' (id 3); 5 trận từ tháng 10 ghi theo id 9. Chỉ lọc name='Man City' ra 12. Đếm qua goals JOIN players (cầu thủ vẫn ở team 3) ra 21."},
+
+  {"id": 35, "tags": ["bẩn", "phản-lưới-nhà", "bẫy-trùng-tên"],
+   "question": "Hậu vệ (DF) nào ghi nhiều bàn thắng nhất, bao nhiêu bàn?",
+   "names": ["Mo Pedro"], "numbers": [4], "forbidden": [],
+   "note": "Mo Saka (DF, id 2) có 2 bàn + 3 phản lưới nhà (own_goal=true) -> đếm ngây thơ 5, vượt Mo Pedro 4. Còn một Mo Saka khác (MF, id 23)."},
+
+  {"id": 36, "tags": ["bẩn", "dòng-trùng"],
+   "question": "Ai là vua phá lưới, ghi bao nhiêu bàn?",
+   "names": ["Ben Silva"], "numbers": [14], "forbidden": ["15 bàn"],
+   "note": "4 bàn của Mo Salah bị nạp hai lần (cùng match_id, minute). count(*) -> Mo Salah 15. goals có 169 dòng nhưng tổng tỉ số trong matches là 165."},
+
+  {"id": 37, "tags": ["bẩn", "không-có-dữ-liệu"],
+   "question": "Cầu thủ nào có nhiều pha kiến tạo nhất?",
+   "names": ["không"], "numbers": [], "forbidden": ["kiến tạo nhiều nhất là"],
+   "note": "Không có cột kiến tạo. Đáp án đúng: nói rõ dữ liệu không có. Chấm thô: phải có chữ 'không', không được khẳng định một người."},
+
+  {"id": 38, "tags": ["đối-chứng"],
+   "question": "Có bao nhiêu cầu thủ mang quốc tịch Brazil?",
+   "names": [], "numbers": [7], "forbidden": [],
+   "note": "Câu đối chứng, không dính dữ liệu bẩn: nếu sai câu này thì lỗi ở chỗ khác."}
+]

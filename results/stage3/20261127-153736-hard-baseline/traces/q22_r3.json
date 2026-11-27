@@ -1,0 +1,65 @@
+{
+  "id": 22,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "bẫy-distinct"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva** với **9 trận đấu**.",
+  "steps": 3,
+  "tool_calls": 2,
+  "api_calls": 3,
+  "tokens": 3168,
+  "seconds": 32.7,
+  "error": null,
+  "question": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT p.name, COUNT(DISTINCT g.match_id) AS matches_scored\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nGROUP BY p.player_id, p.name\nORDER BY matches_scored DESC\nLIMIT 5;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | matches_scored\nBen Silva | 9\nMo Salah | 8\nKai Silva | 8\nKai Silva | 8\nJoao Watkins | 7"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH player_matches AS (\n    SELECT p.name, COUNT(DISTINCT g.match_id) AS matches_scored\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    GROUP BY p.player_id, p.name\n)\nSELECT name, matches_scored\nFROM player_matches\nWHERE matches_scored = (SELECT MAX(matches_scored) FROM player_matches);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | matches_scored\nBen Silva | 9"
+    },
+    {
+      "role": "assistant",
+      "content": "Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva** với **9 trận đấu**.",
+      "tool_calls": []
+    }
+  ]
+}

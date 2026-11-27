@@ -6,12 +6,16 @@ import psycopg
 from dotenv import load_dotenv
 
 load_dotenv()
-RO_URL = f"postgresql://agent_ro:{os.environ['PG_RO_PASSWORD']}@localhost:5434/epl"
+DB_NAME = "epl"  # đổi sang "epl_dirty" cho bộ câu dữ liệu bẩn (eval3.py --db epl_dirty)
 MAX_ROWS = 50  # không bao giờ đưa quá 50 dòng vào context
 
 
+def _ro_url():
+    return f"postgresql://agent_ro:{os.environ['PG_RO_PASSWORD']}@localhost:5434/{DB_NAME}"
+
+
 def _query(sql, params=None):
-    with psycopg.connect(RO_URL, autocommit=True) as conn:
+    with psycopg.connect(_ro_url(), autocommit=True) as conn:
         cur = conn.execute(sql, params)
         cols = [d.name for d in cur.description]
         rows = cur.fetchmany(MAX_ROWS + 1)

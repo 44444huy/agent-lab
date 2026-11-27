@@ -1,0 +1,48 @@
+{
+  "id": 28,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "bẫy-distinct",
+    "tỉ-lệ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "**39.29%** số trận đấu có ít nhất một bàn thắng được ghi sau phút 80.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2017,
+  "seconds": 32.0,
+  "error": null,
+  "question": "Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH total_matches AS (\n    SELECT COUNT(*) AS cnt FROM matches\n),\nmatches_after_80 AS (\n    SELECT COUNT(DISTINCT m.match_id) AS cnt\n    FROM matches m\n    JOIN goals g ON m.match_id = g.match_id\n    WHERE g.minute > 80\n)\nSELECT \n    ROUND(100.0 * a.cnt / t.cnt, 2) AS percentage\nFROM total_matches t, matches_after_80 a;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "percentage\n39.29"
+    },
+    {
+      "role": "assistant",
+      "content": "**39.29%** số trận đấu có ít nhất một bàn thắng được ghi sau phút 80.",
+      "tool_calls": []
+    }
+  ]
+}

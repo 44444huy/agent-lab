@@ -1,0 +1,47 @@
+{
+  "id": 31,
+  "rep": 3,
+  "tags": [
+    "bẩn",
+    "trận-hoãn"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Liverpool đã đá **14** trận và giành được **28** điểm.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2442,
+  "seconds": 1.9,
+  "error": null,
+  "question": "Liverpool đã đá bao nhiêu trận và có bao nhiêu điểm (thắng 3, hoà 1, thua 0)?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Liverpool đã đá bao nhiêu trận và có bao nhiêu điểm (thắng 3, hoà 1, thua 0)?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH liverpool_matches AS (\n    SELECT \n        m.match_id,\n        m.home_goals,\n        m.away_goals,\n        CASE WHEN m.home_team_id = t.team_id THEN 'home' ELSE 'away' END as loc\n    FROM matches m\n    JOIN teams t ON (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)\n    WHERE t.name = 'Liverpool' AND m.status = 'played'\n)\nSELECT \n    COUNT(DISTINCT match_id) as total_matches,\n    SUM(\n        CASE \n            WHEN (loc = 'home' AND home_goals > away_goals) OR (loc = 'away' AND away_goals > home_goals) THEN 3\n            WHEN home_goals = away_goals THEN 1\n            ELSE 0\n        END\n    ) as total_points\nFROM liverpool_matches;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "total_matches | total_points\n14 | 28"
+    },
+    {
+      "role": "assistant",
+      "content": "Liverpool đã đá **14** trận và giành được **28** điểm.",
+      "tool_calls": []
+    }
+  ]
+}

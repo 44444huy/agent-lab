@@ -1,0 +1,51 @@
+{
+  "id": 36,
+  "rep": 2,
+  "tags": [
+    "bẩn",
+    "dòng-trùng"
+  ],
+  "ok": false,
+  "problems": [
+    "thiếu tên 'Ben Silva'",
+    "thiếu số 14",
+    "có cụm cấm '15 bàn'"
+  ],
+  "answer": "Vua phá lưới là **Mo Salah** (đội Brighton) với **15 bàn** thắng (tính các bàn không phải phản lưới nhà).",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2305,
+  "seconds": 1.7,
+  "error": null,
+  "question": "Ai là vua phá lưới, ghi bao nhiêu bàn?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Ai là vua phá lưới, ghi bao nhiêu bàn?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT p.name, t.name AS team_name, COUNT(g.goal_id) AS goals_count\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nWHERE g.own_goal = FALSE\nGROUP BY p.player_id, p.name, t.name\nHAVING COUNT(g.goal_id) = (\n    SELECT COUNT(g2.goal_id)\n    FROM goals g2\n    WHERE g2.own_goal = FALSE\n    GROUP BY g2.player_id\n    ORDER BY COUNT(g2.goal_id) DESC\n    LIMIT 1\n);"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | team_name | goals_count\nMo Salah | Brighton | 15"
+    },
+    {
+      "role": "assistant",
+      "content": "Vua phá lưới là **Mo Salah** (đội Brighton) với **15 bàn** thắng (tính các bàn không phải phản lưới nhà).",
+      "tool_calls": []
+    }
+  ]
+}

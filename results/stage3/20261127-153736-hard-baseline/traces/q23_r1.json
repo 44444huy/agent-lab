@@ -1,0 +1,48 @@
+{
+  "id": 23,
+  "rep": 1,
+  "tags": [
+    "khó",
+    "having",
+    "nhiều-đáp-án"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Những cầu thủ đã lập hat-trick (ghi từ 3 bàn trở lên trong một trận):\n\n1. **Leo White** (Newcastle) - 3 bàn trong trận gặp Newcastle ngày 23/08/2026 (Match ID: 9)\n2. **Alex White** (Brighton) - 3 bàn trong trận ngày 04/09/2026 (Match ID: 18)\n3. **Joao Palmer** (Man City) - 3 bàn trong trận ngày 13/09/2026 (Match ID: 27)\n4. **Ben Silva** (Liverpool) - 3 bàn trong trận ngày 03/10/2026 (Match ID: 31)",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2329,
+  "seconds": 1.7,
+  "error": null,
+  "question": "Những cầu thủ nào lập hat-trick (ghi từ 3 bàn trở lên trong một trận)?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Những cầu thủ nào lập hat-trick (ghi từ 3 bàn trở lên trong một trận)?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT p.name, t.name AS team_name, COUNT(g.goal_id) AS goals_in_match, m.match_id, m.match_date\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nJOIN matches m ON g.match_id = m.match_id\nGROUP BY p.player_id, p.name, t.name, m.match_id, m.match_date\nHAVING COUNT(g.goal_id) >= 3\nORDER BY goals_in_match DESC, m.match_date;"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | team_name | goals_in_match | match_id | match_date\nLeo White | Newcastle | 3 | 9 | 2026-08-23\nAlex White | Brighton | 3 | 18 | 2026-09-04\nJoao Palmer | Man City | 3 | 27 | 2026-09-13\nBen Silva | Liverpool | 3 | 31 | 2026-10-03"
+    },
+    {
+      "role": "assistant",
+      "content": "Những cầu thủ đã lập hat-trick (ghi từ 3 bàn trở lên trong một trận):\n\n1. **Leo White** (Newcastle) - 3 bàn trong trận gặp Newcastle ngày 23/08/2026 (Match ID: 9)\n2. **Alex White** (Brighton) - 3 bàn trong trận ngày 04/09/2026 (Match ID: 18)\n3. **Joao Palmer** (Man City) - 3 bàn trong trận ngày 13/09/2026 (Match ID: 27)\n4. **Ben Silva** (Liverpool) - 3 bàn trong trận ngày 03/10/2026 (Match ID: 31)",
+      "tool_calls": []
+    }
+  ]
+}

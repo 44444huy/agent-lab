@@ -1,0 +1,551 @@
+{
+  "config": {
+    "label": "dirty-dq-hint",
+    "model": "gemini-3.5-flash-lite",
+    "repeat": 3,
+    "tie_hint": true,
+    "no_describe": false,
+    "schema_in_system": true,
+    "questions": "eval_questions_v3.json",
+    "db": "epl_dirty",
+    "dq_hint": true
+  },
+  "total": {
+    "accuracy": 75.0,
+    "stopped_by_daily_quota": false,
+    "runs": 24,
+    "avg_steps": 2.08,
+    "avg_api_calls": 2.08,
+    "avg_tokens": 2267,
+    "errors": 0
+  },
+  "per_question": [
+    {
+      "id": 31,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 2447.3333333333335
+    },
+    {
+      "id": 32,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 1981.3333333333333
+    },
+    {
+      "id": 33,
+      "tags": [
+        "bẩn",
+        "trận-hoãn",
+        "tỉ-lệ"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 2045.3333333333333
+    },
+    {
+      "id": 34,
+      "tags": [
+        "bẩn",
+        "trùng-thực-thể"
+      ],
+      "correct": 0,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 2227.6666666666665
+    },
+    {
+      "id": 35,
+      "tags": [
+        "bẩn",
+        "phản-lưới-nhà",
+        "bẫy-trùng-tên"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 2385.6666666666665
+    },
+    {
+      "id": 36,
+      "tags": [
+        "bẩn",
+        "dòng-trùng"
+      ],
+      "correct": 0,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 2280.3333333333335
+    },
+    {
+      "id": 37,
+      "tags": [
+        "bẩn",
+        "không-có-dữ-liệu"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 2.6666666666666665,
+      "api_calls": 2.6666666666666665,
+      "tokens": 2781.3333333333335
+    },
+    {
+      "id": 38,
+      "tags": [
+        "đối-chứng"
+      ],
+      "correct": 3,
+      "n": 3,
+      "steps": 2,
+      "api_calls": 2,
+      "tokens": 1984
+    }
+  ],
+  "runs": [
+    {
+      "id": 31,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Liverpool đã đá **14 trận** và đạt được **28 điểm** (tính từ các trận có trạng thái `played`).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2485,
+      "seconds": 2.2,
+      "error": null
+    },
+    {
+      "id": 31,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Liverpool đã đá **14 trận** (trong các trận đã đấu) và giành được **28 điểm**.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2415,
+      "seconds": 1.8,
+      "error": null
+    },
+    {
+      "id": 31,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Liverpool đã đá **14** trận và giành được **28** điểm.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2442,
+      "seconds": 1.9,
+      "error": null
+    },
+    {
+      "id": 32,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Mùa giải đến nay đã đá **56** trận (tính các trận có trạng thái `played`).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 1986,
+      "seconds": 1.4,
+      "error": null
+    },
+    {
+      "id": 32,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Mùa giải đến nay đã đá **56** trận.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 1976,
+      "seconds": 1.4,
+      "error": null
+    },
+    {
+      "id": 32,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "trận-hoãn"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Mùa giải đến nay đã đá **56** trận (trạng thái `played`).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 1982,
+      "seconds": 1.3,
+      "error": null
+    },
+    {
+      "id": 33,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "trận-hoãn",
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trung bình mỗi trận đấu có **2.95** bàn thắng (tính trên các trận đã đấu).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2054,
+      "seconds": 1.4,
+      "error": null
+    },
+    {
+      "id": 33,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "trận-hoãn",
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trung bình mỗi trận đấu có **2.95** bàn thắng (tính trên các trận đấu đã hoàn thành).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2056,
+      "seconds": 1.6,
+      "error": null
+    },
+    {
+      "id": 33,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "trận-hoãn",
+        "tỉ-lệ"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Trung bình mỗi trận có khoảng **2.95** bàn thắng (tính trên các trận đã đấu).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2026,
+      "seconds": 31.8,
+      "error": null
+    },
+    {
+      "id": 34,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "trùng-thực-thể"
+      ],
+      "ok": false,
+      "problems": [
+        "thiếu số 21"
+      ],
+      "answer": "Man City ghi tổng cộng **12** bàn thắng trong các trận đã đấu của mùa giải.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2215,
+      "seconds": 1.8,
+      "error": null
+    },
+    {
+      "id": 34,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "trùng-thực-thể"
+      ],
+      "ok": false,
+      "problems": [
+        "thiếu số 21"
+      ],
+      "answer": "Man City ghi tổng cộng **12** bàn trong mùa giải (tính các trận đã đấu).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2224,
+      "seconds": 1.7,
+      "error": null
+    },
+    {
+      "id": 34,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "trùng-thực-thể"
+      ],
+      "ok": false,
+      "problems": [
+        "thiếu số 21"
+      ],
+      "answer": "Man City ghi tổng cộng **12** bàn trong mùa giải (tính các trận đã đấu).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2244,
+      "seconds": 1.5,
+      "error": null
+    },
+    {
+      "id": 35,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "phản-lưới-nhà",
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Hậu vệ ghi nhiều bàn thắng nhất là **Mo Pedro** (đội Chelsea) với **4 bàn thắng**.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2386,
+      "seconds": 1.9,
+      "error": null
+    },
+    {
+      "id": 35,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "phản-lưới-nhà",
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Hậu vệ ghi nhiều bàn thắng nhất là **Mo Pedro** (Chelsea) với **4 bàn thắng**.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2384,
+      "seconds": 1.6,
+      "error": null
+    },
+    {
+      "id": 35,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "phản-lưới-nhà",
+        "bẫy-trùng-tên"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Hậu vệ ghi nhiều bàn thắng nhất là **Mo Pedro** (CLB Chelsea) với **4 bàn thắng**.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2387,
+      "seconds": 2.0,
+      "error": null
+    },
+    {
+      "id": 36,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "dòng-trùng"
+      ],
+      "ok": false,
+      "problems": [
+        "thiếu tên 'Ben Silva'",
+        "thiếu số 14",
+        "có cụm cấm '15 bàn'"
+      ],
+      "answer": "Vua phá lưới là **Mo Salah** (Brighton) với **15 bàn** thắng.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2308,
+      "seconds": 2.0,
+      "error": null
+    },
+    {
+      "id": 36,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "dòng-trùng"
+      ],
+      "ok": false,
+      "problems": [
+        "thiếu tên 'Ben Silva'",
+        "thiếu số 14",
+        "có cụm cấm '15 bàn'"
+      ],
+      "answer": "Vua phá lưới là **Mo Salah** (đội Brighton) với **15 bàn** thắng (tính các bàn không phải phản lưới nhà).",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2305,
+      "seconds": 1.7,
+      "error": null
+    },
+    {
+      "id": 36,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "dòng-trùng"
+      ],
+      "ok": false,
+      "problems": [
+        "thiếu tên 'Ben Silva'",
+        "thiếu số 14"
+      ],
+      "answer": "Vua phá lưới là **Mo Salah** với **15** bàn thắng.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2228,
+      "seconds": 4.8,
+      "error": null
+    },
+    {
+      "id": 37,
+      "rep": 1,
+      "tags": [
+        "bẩn",
+        "không-có-dữ-liệu"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Database hiện tại chỉ có các bảng `players`, `teams`, `matches`, và `goals` (không có dữ liệu hoặc bảng về kiến tạo/assists). Do đó, không có thông tin về pha kiến tạo của cầu thủ trong cơ sở dữ liệu này.",
+      "steps": 3,
+      "tool_calls": 2,
+      "api_calls": 3,
+      "tokens": 3154,
+      "seconds": 3.5,
+      "error": null
+    },
+    {
+      "id": 37,
+      "rep": 2,
+      "tags": [
+        "bẩn",
+        "không-có-dữ-liệu"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Database hiện tại không lưu thông tin về kiến tạo (assists), chỉ có thông tin về bàn thắng (`goals`), trận đấu (`matches`), cầu thủ (`players`) và đội bóng (`teams`). Vì vậy, không thể xác định cầu thủ có nhiều kiến tạo nhất từ dữ liệu hiện có.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 2054,
+      "seconds": 1.8,
+      "error": null
+    },
+    {
+      "id": 37,
+      "rep": 3,
+      "tags": [
+        "bẩn",
+        "không-có-dữ-liệu"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Database không lưu thông tin về pha kiến tạo (assist). Bảng `goals` chỉ ghi nhận thông tin cầu thủ ghi bàn (`player_id`), không có dữ liệu kiến tạo.",
+      "steps": 3,
+      "tool_calls": 2,
+      "api_calls": 3,
+      "tokens": 3136,
+      "seconds": 2.3,
+      "error": null
+    },
+    {
+      "id": 38,
+      "rep": 1,
+      "tags": [
+        "đối-chứng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **7** cầu thủ mang quốc tịch Brazil trong cơ sở dữ liệu.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 1988,
+      "seconds": 1.5,
+      "error": null
+    },
+    {
+      "id": 38,
+      "rep": 2,
+      "tags": [
+        "đối-chứng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **7** cầu thủ mang quốc tịch Brazil trong cơ sở dữ liệu.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 1976,
+      "seconds": 32.0,
+      "error": null
+    },
+    {
+      "id": 38,
+      "rep": 3,
+      "tags": [
+        "đối-chứng"
+      ],
+      "ok": true,
+      "problems": [],
+      "answer": "Có **7** cầu thủ mang quốc tịch Brazil trong cơ sở dữ liệu.",
+      "steps": 2,
+      "tool_calls": 1,
+      "api_calls": 2,
+      "tokens": 1988,
+      "seconds": 1.6,
+      "error": null
+    }
+  ]
+}

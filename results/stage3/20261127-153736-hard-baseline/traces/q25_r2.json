@@ -1,0 +1,66 @@
+{
+  "id": 25,
+  "rep": 2,
+  "tags": [
+    "khó",
+    "sân-nhà-khách",
+    "đối-đầu"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là **Liverpool ghi 3 bàn, Chelsea ghi 5 bàn** (Chelsea thắng chung cuộc 5–3).\n\nChi tiết các trận đấu:\n- Chelsea 2–1 Liverpool\n- Liverpool 2–3 Chelsea",
+  "steps": 3,
+  "tool_calls": 2,
+  "api_calls": 3,
+  "tokens": 3658,
+  "seconds": 2.7,
+  "error": null,
+  "question": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT \n    t_home.name AS home_team, \n    m.home_goals, \n    t_away.name AS away_team, \n    m.away_goals,\n    m.match_date\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Liverpool' AND t_away.name = 'Chelsea')\n   OR (t_home.name = 'Chelsea' AND t_away.name = 'Liverpool');\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "home_team | home_goals | away_team | away_goals | match_date\nChelsea | 2 | Liverpool | 1 | 2026-09-10\nLiverpool | 2 | Chelsea | 3 | 2026-09-12"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT \n    SUM(CASE WHEN t_home.name = 'Liverpool' THEN m.home_goals ELSE m.away_goals END) AS liverpool_goals,\n    SUM(CASE WHEN t_home.name = 'Chelsea' THEN m.home_goals ELSE m.away_goals END) AS chelsea_goals\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Liverpool' AND t_away.name = 'Chelsea')\n   OR (t_home.name = 'Chelsea' AND t_away.name = 'Liverpool');\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "liverpool_goals | chelsea_goals\n3 | 5"
+    },
+    {
+      "role": "assistant",
+      "content": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là **Liverpool ghi 3 bàn, Chelsea ghi 5 bàn** (Chelsea thắng chung cuộc 5–3).\n\nChi tiết các trận đấu:\n- Chelsea 2–1 Liverpool\n- Liverpool 2–3 Chelsea",
+      "tool_calls": []
+    }
+  ]
+}

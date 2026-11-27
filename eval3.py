@@ -9,6 +9,7 @@
   python eval3.py --label no-tie --no-tie-hint      # đổi một biến: tắt câu dặn đồng hạng
   python eval3.py --label tool-schema --no-schema-in-system   # cấu hình cũ: agent tự gọi list_tables/describe_table
   python eval3.py --label hard-baseline --questions eval_questions_v2.json   # bộ câu khó (v2)
+  python eval3.py --label dirty-baseline --questions eval_questions_v3.json --db epl_dirty   # dữ liệu bẩn (v3)
 """
 import argparse
 import json
@@ -19,6 +20,7 @@ from datetime import datetime
 from pathlib import Path
 
 import llm
+import sql_tools
 from sql_agent import run_sql_agent
 
 PAUSE = 4  # giây nghỉ giữa các lần chạy; 429 đã có call_llm tự đợi
@@ -72,7 +74,10 @@ def main():
     ap.add_argument("--no-schema-in-system", action="store_true",
                     help="cấu hình cũ: agent tự xem cấu trúc bằng tool (schema trong SYSTEM bật mặc định từ 2026-11-27)")
     ap.add_argument("--questions", default="eval_questions.json", help="bộ câu hỏi, vd. eval_questions_v2.json")
+    ap.add_argument("--dq-hint", action="store_true", help="thí nghiệm: dặn kiểm tra dữ liệu bẩn trong SYSTEM")
+    ap.add_argument("--db",default="epl", help="database cho agent, vd. epl_dirty (bộ câu v3)")
     args = ap.parse_args()
+    sql_tools.DB_NAME = args.db  # phải đặt TRƯỚC lần gọi agent đầu tiên (schema được cache)
 
     questions = json.loads(Path(args.questions).read_text(encoding="utf-8"))
     if args.only:
@@ -81,7 +86,7 @@ def main():
 
     config = {"label": args.label, "model": llm.MODEL, "repeat": args.repeat,
               "tie_hint": not args.no_tie_hint, "no_describe": args.no_describe,
-              "schema_in_system": not args.no_schema_in_system, "questions": args.questions}
+              "schema_in_system": not args.no_schema_in_system, "questions": args.questions, "db": args.db, "dq_hint": args.dq_hint}
     out_dir = Path("results") / "stage3" / f"{datetime.now():%Y%m%d-%H%M%S}-{args.label}"
     (out_dir / "traces").mkdir(parents=True)
     print("CẤU HÌNH:", config, "\nLƯU VÀO:", out_dir)
@@ -97,7 +102,7 @@ def main():
             t0 = time.time()
             try:
                 r = run_sql_agent(q["question"], no_describe=args.no_describe, tie_hint=not args.no_tie_hint,
-                                  schema_in_system=not args.no_schema_in_system)
+                                  schema_in_system=not args.no_schema_in_system, dq_hint=args.dq_hint)
             except llm.DailyQuotaExceeded:
                 print("\n!! HẾT HẠN MỨC NGÀY — dừng eval. Các lần đã chạy vẫn được lưu; chạy lại khi hạn mức hồi.")
                 stopped = True

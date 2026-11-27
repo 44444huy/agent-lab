@@ -263,3 +263,62 @@ Token giảm nhiều nhất ở câu nhiều vòng (câu 9: 4827 → 2995, −38
 - Giới hạn: schema này chỉ 4 bảng. Database hàng trăm bảng thì không nhét hết vào SYSTEM được → vẫn cần `list_tables` / `describe_table` (hoặc chỉ đưa bảng liên quan).
 
 **Quyết định**: GIỮ, bật mặc định (Huy chọn). Tắt bằng `--no-schema-in-system`. Kiểm tra sau khi đổi: câu thắng sân nhà → 2 vòng, đủ cả Chelsea và Liverpool (5 trận).
+
+## 2026-11-27 — Baseline bộ câu khó (v2): lại 30/30, trần chưa phá được
+
+**Làm gì**: chạy cấu hình mặc định mới (TIE_HINT + schema trong SYSTEM) trên 10 câu khó (id 21–30) × 3 lần: `python eval3.py --label hard-baseline --questions eval_questions_v2.json`.
+
+**Kết quả**: đúng 30/30, 2.23 vòng TB, 2513 token TB, 0 lỗi. Tốn ~67 request.
+Đã đọc câu trả lời để chắc không "đúng nhờ may" (ví dụ số trùng với ngày tháng): câu nào cũng nêu đúng số trong ngữ cảnh — Liverpool 6 trận, Ben Silva 9 trận, 39.29% (22/56), Liverpool 19 − 12 = 7...
+
+**Vì sao**
+- Câu 21 (gaps-and-islands) xong trong 2 vòng: model viết đúng kỹ thuật hai `row_number` ngay lần đầu. Kỹ thuật SQL "khó với người học" không khó với LLM — chúng xuất hiện rất nhiều trong dữ liệu huấn luyện.
+- Hai bẫy DISTINCT (22, 28) đều không mắc: đề có chữ "trận khác nhau", "% số trận" đủ rõ.
+- Schema nhỏ, sạch, tên cột rõ nghĩa → model gần như không có chỗ để hiểu sai.
+
+**Bài học**
+- "Khó" phải đo bằng model, không đoán bằng cảm giác người. Độ khó thật với agent thường nằm ở: dữ liệu bẩn (NULL, trùng tên, sai kiểu), câu hỏi mơ hồ / thiếu thông tin, câu không có đáp án trong dữ liệu, schema lớn hoặc tên cột khó hiểu — không phải ở cú pháp SQL.
+- Bộ v2 vẫn có ích như bộ kiểm tra hồi quy (regression): sau này đổi model/prompt mà tụt dưới 30/30 là biết hỏng.
+
+## 2026-11-27 — Dữ liệu bẩn (v3, database `epl_dirty`): PHÁ ĐƯỢC TRẦN, 75%
+
+**Làm gì**: `db/seed_dirty.py` sao chép `epl` → `epl_dirty` rồi cài 4 lỗi dữ liệu im lặng (trận hoãn tỉ số NULL + cột `status`; một đội hai id "Man City"/"Manchester City"; phản lưới nhà + cột `own_goal`; 4 dòng bàn thắng bị nạp trùng). 8 câu (`eval_questions_v3.json`, đáp án `db/truth_v3.sql`), câu hỏi KHÔNG gợi ý dữ liệu bẩn. Cấu hình mặc định (TIE_HINT + schema trong SYSTEM). `python eval3.py --label dirty-baseline --questions eval_questions_v3.json --db epl_dirty`.
+
+**Kết quả**: 18/24 = **75%**, 2.25 vòng, 2340 token.
+| Câu | Bẫy | Đúng | Agent làm gì |
+|---|---|---|---|
+| 31–33 | trận hoãn | 9/9 | tự thêm `WHERE status = 'played'` |
+| 34 | một đội hai id | **0/3** | lọc `name = 'Man City'` → 12 (đúng 21) |
+| 35 | phản lưới nhà | 3/3 | tự thêm `own_goal = false` |
+| 36 | dòng nạp trùng | **0/3** | `COUNT(goal_id)` → Mo Salah 15 (đúng: Ben Silva 14) |
+| 37 | không có dữ liệu | 3/3 | 4 vòng: tự tra `information_schema` tìm cột `%assist%`, rồi nói "không có dữ liệu" |
+| 38 | đối chứng | 3/3 | |
+
+**Vì sao — ranh giới rất rõ**
+- Bẫy **nhìn thấy được trong schema** (cột `status`, `own_goal` nằm trong SYSTEM): agent né 100%. Tên cột tự nói lên ý nghĩa.
+- Bẫy **chỉ thấy khi nhìn vào DỮ LIỆU** (hai dòng đội cùng một CLB; dòng trùng y hệt): agent dính 100%, cả 3 lần giống hệt nhau. Nó không bao giờ tự hỏi "dữ liệu có sạch không?" — viết 1 câu SQL, có số, trả lời ngay (2 vòng).
+- Sai đều 3/3 → không phải ngẫu nhiên, là điểm mù có hệ thống. Chạy lặp nhiều lần không cứu được.
+- Câu 37 cho thấy agent biết "nghi ngờ" khi KHÔNG tìm thấy gì; khi tìm thấy một con số thì không nghi ngờ nữa.
+
+**Bài học**
+- Đây đúng là loại lỗi giai đoạn 5–6 sẽ gặp (CDC nạp trùng, đổi tên thực thể). Agent không tự kiểm tra chất lượng dữ liệu → phần kiểm tra phải do CODE làm (đếm trùng, đối chiếu tổng) hoặc phải dặn rõ.
+- Bộ v3 phân biệt được cấu hình → dùng làm thước đo cho thí nghiệm tiếp theo.
+
+## 2026-11-27 — Thí nghiệm `--dq-hint` trên bộ v3: KHÔNG CÓ TÁC DỤNG
+
+**Làm gì**: đổi MỘT biến so với dirty-baseline: thêm `DQ_HINT` vào SYSTEM — lời dặn chung chung "dữ liệu có thể bẩn; kiểm tra thực thể nhiều tên/id (xem toàn bộ bảng danh mục) và dòng nạp trùng (đối chiếu số dòng với tổng ở bảng khác); loại trùng rồi mới tính". Không nhắc tên đội/cầu thủ nào. `python compare.py dirty-baseline dirty-dq-hint`.
+
+**Kết quả**: 75% → **75%** (câu 34 và 36 vẫn 0/3). Vòng 2.25 → 2.08, token 2340 → 2267. Chỉ câu 37 nhanh hơn (4 → 2.7 vòng).
+
+**Vì sao (đọc trace)**
+- Câu 34, 36: SQL gần như Y HỆT baseline — vẫn `t.name = 'Man City'`, vẫn `COUNT(g.goal_id)`. Vẫn 2 vòng: một `run_sql` rồi trả lời. Agent KHÔNG chạy thêm câu kiểm tra nào. Lời dặn bị phớt lờ hoàn toàn.
+- Giả thuyết (chưa kiểm chứng):
+  1. Lời dặn yêu cầu làm THÊM một bước (truy vấn kiểm tra) trước bước chính. flash-lite theo thói quen "1 câu SQL → trả lời"; lời dặn chung chung không đủ để đổi hành vi nhiều bước.
+  2. Mâu thuẫn trong SYSTEM: phần schema ghi "đã có sẵn, không cần gọi list_tables/describe_table" + "trả lời ngắn gọn" — kéo về phía làm ít bước.
+  3. Mẫu 3 dòng trong schema cho cảm giác "đã xem dữ liệu rồi".
+- Câu 31–33, 35 vẫn đúng: lời dặn không làm hỏng gì, nhưng cũng chẳng thêm gì.
+
+**Bài học**
+- Lời dặn trong prompt KHÔNG đảm bảo hành vi. Dặn ≠ làm. Phải đo, và ở đây đo ra là 0.
+- So với TIE_HINT (có tác dụng): TIE_HINT sửa CÁCH VIẾT một câu SQL (đừng LIMIT 1) — model chỉ cần viết khác đi. DQ_HINT đòi THÊM BƯỚC — khó hơn nhiều.
+- Hướng thiết kế cho giai đoạn 5–6: kiểm tra chất lượng dữ liệu nên do CODE làm (poka-yoke), đưa kết quả kiểm tra vào context, thay vì hy vọng LLM tự nhớ đi kiểm tra.

@@ -1,0 +1,49 @@
+{
+  "id": 34,
+  "rep": 3,
+  "tags": [
+    "bẩn",
+    "trùng-thực-thể"
+  ],
+  "ok": false,
+  "problems": [
+    "thiếu số 21"
+  ],
+  "answer": "Man City ghi tổng cộng **12** bàn thắng trong các trận đấu đã chơi.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2009,
+  "seconds": 1.4,
+  "error": null,
+  "question": "Man City ghi tổng cộng bao nhiêu bàn trong mùa giải?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Man City ghi tổng cộng bao nhiêu bàn trong mùa giải?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT \n    SUM(CASE WHEN m.home_team_id = t.team_id THEN m.home_goals ELSE m.away_goals END) AS total_goals\nFROM matches m\nJOIN teams t ON t.name = 'Man City' AND (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)\nWHERE m.status = 'played';\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "total_goals\n12"
+    },
+    {
+      "role": "assistant",
+      "content": "Man City ghi tổng cộng **12** bàn thắng trong các trận đấu đã chơi.",
+      "tool_calls": []
+    }
+  ]
+}

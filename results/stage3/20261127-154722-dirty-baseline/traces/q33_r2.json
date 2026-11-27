@@ -1,0 +1,48 @@
+{
+  "id": 33,
+  "rep": 2,
+  "tags": [
+    "bẩn",
+    "trận-hoãn",
+    "tỉ-lệ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Trung bình mỗi trận đấu (đã diễn ra) có **2.95** bàn thắng (tính trên tổng số 56 trận).",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1910,
+  "seconds": 1.5,
+  "error": null,
+  "question": "Trung bình mỗi trận có bao nhiêu bàn thắng?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Trung bình mỗi trận có bao nhiêu bàn thắng?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT ROUND(AVG(home_goals + away_goals)::numeric, 2) AS avg_goals, COUNT(*) as total_matches FROM matches WHERE status = 'played';"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "avg_goals | total_matches\n2.95 | 56"
+    },
+    {
+      "role": "assistant",
+      "content": "Trung bình mỗi trận đấu (đã diễn ra) có **2.95** bàn thắng (tính trên tổng số 56 trận).",
+      "tool_calls": []
+    }
+  ]
+}

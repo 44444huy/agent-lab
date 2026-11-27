@@ -1,0 +1,47 @@
+{
+  "id": 29,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "case-when"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội ghi bàn ở hiệp 2 nhiều hơn hiệp 1 với cách biệt lớn nhất là **Liverpool** (Hiệp 1: 12 bàn, Hiệp 2: 19 bàn), với cách biệt **7 bàn**.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2307,
+  "seconds": 1.9,
+  "error": null,
+  "question": "Đội nào ghi bàn ở hiệp 2 (từ phút 46) nhiều hơn hiệp 1 với cách biệt lớn nhất, cách biệt bao nhiêu?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào ghi bàn ở hiệp 2 (từ phút 46) nhiều hơn hiệp 1 với cách biệt lớn nhất, cách biệt bao nhiêu?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH team_goals AS (\n    SELECT \n        t.name AS team_name,\n        SUM(CASE WHEN g.minute <= 45 THEN 1 ELSE 0 END) AS goals_h1,\n        SUM(CASE WHEN g.minute >= 46 THEN 1 ELSE 0 END) AS goals_h2\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    JOIN teams t ON p.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n),\ndiffs AS (\n    SELECT \n        team_name,\n        goals_h1,\n        goals_h2,\n        (goals_h2 - goals_h1) AS diff\n    FROM team_goals\n    WHERE goals_h2 > goals_h1\n)\nSELECT team_name, goals_h1, goals_h2, diff\nFROM diffs\nWHERE diff = (SELECT MAX(diff) FROM diffs);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "team_name | goals_h1 | goals_h2 | diff\nLiverpool | 12 | 19 | 7"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội ghi bàn ở hiệp 2 nhiều hơn hiệp 1 với cách biệt lớn nhất là **Liverpool** (Hiệp 1: 12 bàn, Hiệp 2: 19 bàn), với cách biệt **7 bàn**.",
+      "tool_calls": []
+    }
+  ]
+}

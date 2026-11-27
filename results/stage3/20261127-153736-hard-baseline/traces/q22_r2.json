@@ -1,0 +1,65 @@
+{
+  "id": 22,
+  "rep": 2,
+  "tags": [
+    "khó",
+    "bẫy-distinct"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva**, với **9** trận đấu khác nhau.",
+  "steps": 3,
+  "tool_calls": 2,
+  "api_calls": 3,
+  "tokens": 3149,
+  "seconds": 2.6,
+  "error": null,
+  "question": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nGROUP BY p.player_id, p.name\nORDER BY match_count DESC\nLIMIT 5;"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | match_count\nBen Silva | 9\nMo Salah | 8\nKai Silva | 8\nKai Silva | 8\nJoao Watkins | 7"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "WITH counts AS (\n  SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\n  FROM goals g\n  JOIN players p ON g.player_id = p.player_id\n  GROUP BY p.player_id, p.name\n)\nSELECT name, match_count\nFROM counts\nWHERE match_count = (SELECT MAX(match_count) FROM counts);"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | match_count\nBen Silva | 9"
+    },
+    {
+      "role": "assistant",
+      "content": "Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva**, với **9** trận đấu khác nhau.",
+      "tool_calls": []
+    }
+  ]
+}

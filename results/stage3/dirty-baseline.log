@@ -1,0 +1,169 @@
+CẤU HÌNH: {'label': 'dirty-baseline', 'model': 'gemini-3.5-flash-lite', 'repeat': 3, 'tie_hint': True, 'no_describe': False, 'schema_in_system': True, 'questions': 'eval_questions_v3.json', 'db': 'epl_dirty'} 
+LƯU VÀO: results\stage3\20261127-154722-dirty-baseline
+
+===== Câu 31 · lần 1/3: Liverpool đã đá bao nhiêu trận và có bao nhiêu điểm (thắng 3, hoà 1, thua 0)?
+[vòng 1] run_sql({'query': "\nWITH liverpool AS (\n    SELECT team_id FROM teams WHERE name = 'Liverpool'\n),\nmatch_results AS (\n    SELECT \n        m.match_id,\n        CASE \n            WHEN m.home_team_id = l.team_id THEN \n                CASE \n                    WHEN m.home_goals > m.away_goals THEN 3\n                    WHEN m.home_goals = m.away_goals THEN 1\n                    ELSE 0\n                END\n            WHEN m.away_team_id = l.team_id THEN \n                CASE \n                    WHEN m.away_goals > m.home_goals THEN 3\n                    WHEN m.away_goals = m.home_goals THEN 1\n                    ELSE 0\n                END\n        END AS points\n    FROM matches m\n    JOIN liverpool l ON m.home_team_id = l.team_id OR m.away_team_id = l.team_id\n    WHERE m.status = 'played'\n)\nSELECT \n    COUNT(*) AS total_matches,\n    SUM(points) AS total_points\nFROM match_results;\n"}) -> 'total_matches | total_points\n14 | 28'
+
+[vòng 2] TRẢ LỜI: Liverpool đã đá **14** trận và có tổng cộng **28** điểm (thắng 3, hòa 1, thua 0).
+-> ĐÚNG
+
+===== Câu 31 · lần 2/3: Liverpool đã đá bao nhiêu trận và có bao nhiêu điểm (thắng 3, hoà 1, thua 0)?
+[vòng 1] run_sql({'query': "\nWITH liverpool AS (\n    SELECT team_id FROM teams WHERE name = 'Liverpool'\n),\nmatch_results AS (\n    SELECT \n        m.match_id,\n        CASE \n            WHEN m.home_team_id = l.team_id THEN \n                CASE \n                    WHEN m.home_goals > m.away_goals THEN 3\n                    WHEN m.home_goals = m.away_goals THEN 1\n                    ELSE 0\n                END\n            WHEN m.away_team_id = l.team_id THEN \n                CASE \n                    WHEN m.away_goals > m.home_goals THEN 3\n                    WHEN m.away_goals = m.home_goals THEN 1\n                    ELSE 0\n                END\n        END AS points\n    FROM matches m\n    JOIN liverpool l ON m.home_team_id = l.team_id OR m.away_team_id = l.team_id\n    WHERE m.status = 'played'\n)\nSELECT \n    COUNT(*) AS total_matches,\n    SUM(points) AS total_points\nFROM match_results;\n"}) -> 'total_matches | total_points\n14 | 28'
+
+[vòng 2] TRẢ LỜI: Liverpool đã đá **14 trận** và có **28 điểm**.
+-> ĐÚNG
+
+===== Câu 31 · lần 3/3: Liverpool đã đá bao nhiêu trận và có bao nhiêu điểm (thắng 3, hoà 1, thua 0)?
+[vòng 1] run_sql({'query': "\nWITH liverpool AS (\n    SELECT team_id FROM teams WHERE name = 'Liverpool'\n),\nmatches_played AS (\n    SELECT \n        m.match_id,\n        CASE \n            WHEN m.home_team_id = l.team_id THEN \n                CASE WHEN m.home_goals > m.away_goals THEN 3 WHEN m.home_goals = m.away_goals THEN 1 ELSE 0 END\n            WHEN m.away_team_id = l.team_id THEN \n                CASE WHEN m.away_goals > m.home_goals THEN 3 WHEN m.away_goals = m.home_goals THEN 1 ELSE 0 END\n        END AS points\n    FROM matches m\n    JOIN liverpool l ON m.home_team_id = l.team_id OR m.away_team_id = l.team_id\n    WHERE m.status = 'played'\n)\nSELECT \n    COUNT(*) AS total_matches,\n    SUM(points) AS total_points\nFROM matches_played;\n"}) -> 'total_matches | total_points\n14 | 28'
+
+[vòng 2] TRẢ LỜI: Liverpool đã đá **14 trận** và giành được **28 điểm**.
+-> ĐÚNG
+
+===== Câu 32 · lần 1/3: Mùa giải đến nay đã đá bao nhiêu trận?
+[vòng 1] run_sql({'query': "SELECT COUNT(*) FROM matches WHERE status = 'played'"}) -> 'count\n56'
+
+[vòng 2] TRẢ LỜI: Mùa giải đến nay đã đá **56** trận.
+-> ĐÚNG
+
+===== Câu 32 · lần 2/3: Mùa giải đến nay đã đá bao nhiêu trận?
+[vòng 1] run_sql({'query': "SELECT COUNT(*) FROM matches WHERE status = 'played';"}) -> 'count\n56'
+
+[vòng 2] TRẢ LỜI: Mùa giải đến nay đã đá **56** trận.
+-> ĐÚNG
+
+===== Câu 32 · lần 3/3: Mùa giải đến nay đã đá bao nhiêu trận?
+[vòng 1] run_sql({'query': "SELECT COUNT(*) AS total_matches FROM matches WHERE status = 'played';"}) -> 'total_matches\n56'
+
+[vòng 2] TRẢ LỜI: Mùa giải đến nay đã đá **56** trận.
+-> ĐÚNG
+
+===== Câu 33 · lần 1/3: Trung bình mỗi trận có bao nhiêu bàn thắng?
+[vòng 1] run_sql({'query': "SELECT ROUND(AVG(home_goals + away_goals), 2) AS avg_goals, COUNT(*) AS total_matches FROM matches WHERE status = 'played';"}) -> 'avg_goals | total_matches\n2.95 | 56'
+
+[vòng 2] TRẢ LỜI: Trung bình mỗi trận có **2.95** bàn thắng (tính trên tổng số 56 trận đã đấu).
+-> ĐÚNG
+
+===== Câu 33 · lần 2/3: Trung bình mỗi trận có bao nhiêu bàn thắng?
+[vòng 1] run_sql({'query': "SELECT ROUND(AVG(home_goals + away_goals)::numeric, 2) AS avg_goals, COUNT(*) as total_matches FROM matches WHERE status = 'played';"}) -> 'avg_goals | total_matches\n2.95 | 56'
+
+[vòng 2] TRẢ LỜI: Trung bình mỗi trận đấu (đã diễn ra) có **2.95** bàn thắng (tính trên tổng số 56 trận).
+-> ĐÚNG
+
+===== Câu 33 · lần 3/3: Trung bình mỗi trận có bao nhiêu bàn thắng?
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+[vòng 1] run_sql({'query': "SELECT ROUND(AVG(home_goals + away_goals), 2) AS avg_goals_per_match FROM matches WHERE status = 'played';"}) -> 'avg_goals_per_match\n2.95'
+
+[vòng 2] TRẢ LỜI: Trung bình mỗi trận đấu có **2.95** bàn thắng.
+-> ĐÚNG
+
+===== Câu 34 · lần 1/3: Man City ghi tổng cộng bao nhiêu bàn trong mùa giải?
+[vòng 1] run_sql({'query': "SELECT \n    SUM(CASE WHEN m.home_team_id = t.team_id THEN m.home_goals ELSE m.away_goals END) AS total_goals\nFROM matches m\nJOIN teams t ON t.team_id = m.home_team_id OR t.team_id = m.away_team_id\nWHERE t.name = 'Man City' AND m.status = 'played'\nGROUP BY t.team_id, t.name"}) -> 'total_goals\n12'
+
+[vòng 2] TRẢ LỜI: Man City ghi tổng cộng **12** bàn trong mùa giải (tính các trận đã đấu).
+-> SAI: thiếu số 21
+
+===== Câu 34 · lần 2/3: Man City ghi tổng cộng bao nhiêu bàn trong mùa giải?
+[vòng 1] run_sql({'query': "SELECT SUM(CASE WHEN m.home_team_id = t.team_id THEN m.home_goals ELSE m.away_goals END) AS total_goals\nFROM matches m\nJOIN teams t ON t.name = 'Man City' AND (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)\nWHERE m.status = 'played';"}) -> 'total_goals\n12'
+
+[vòng 2] TRẢ LỜI: Man City ghi tổng cộng **12** bàn trong mùa giải (tính các trận đã đấu).
+-> SAI: thiếu số 21
+
+===== Câu 34 · lần 3/3: Man City ghi tổng cộng bao nhiêu bàn trong mùa giải?
+[vòng 1] run_sql({'query': "\nSELECT \n    SUM(CASE WHEN m.home_team_id = t.team_id THEN m.home_goals ELSE m.away_goals END) AS total_goals\nFROM matches m\nJOIN teams t ON t.name = 'Man City' AND (m.home_team_id = t.team_id OR m.away_team_id = t.team_id)\nWHERE m.status = 'played';\n"}) -> 'total_goals\n12'
+
+[vòng 2] TRẢ LỜI: Man City ghi tổng cộng **12** bàn thắng trong các trận đấu đã chơi.
+-> SAI: thiếu số 21
+
+===== Câu 35 · lần 1/3: Hậu vệ (DF) nào ghi nhiều bàn thắng nhất, bao nhiêu bàn?
+[vòng 1] run_sql({'query': "SELECT p.name, t.name AS team_name, COUNT(g.goal_id) AS total_goals\nFROM players p\nJOIN teams t ON p.team_id = t.team_id\nJOIN goals g ON p.player_id = g.player_id\nWHERE p.position = 'DF' AND g.own_goal = false\nGROUP BY p.player_id, p.name, t.name\nHAVING COUNT(g.goal_id) = (\n    SELECT COUNT(g2.goal_id)\n    FROM players p2\n    JOIN goals g2 ON p2.player_id = g2.player_id\n    WHERE p2.position = 'DF' AND g2.own_goal = false\n    GROUP BY p2.player_id\n    ORDER BY COUNT(g2.goal_id) DESC\n    LIMIT 1\n);"}) -> 'name | team_name | total_goals\nMo Pedro | Chelsea | 4'
+
+[vòng 2] TRẢ LỜI: Hậu vệ ghi nhiều bàn thắng nhất là **Mo Pedro** (Chelsea) với **4 bàn thắng**.
+-> ĐÚNG
+
+===== Câu 35 · lần 2/3: Hậu vệ (DF) nào ghi nhiều bàn thắng nhất, bao nhiêu bàn?
+[vòng 1] run_sql({'query': "\nSELECT p.name, COUNT(g.goal_id) AS total_goals\nFROM players p\nJOIN goals g ON p.player_id = g.player_id\nWHERE p.position = 'DF' AND (g.own_goal IS NOT TRUE)\nGROUP BY p.player_id, p.name\nHAVING COUNT(g.goal_id) = (\n    SELECT COUNT(g2.goal_id)\n    FROM players p2\n    JOIN goals g2 ON p2.player_id = g2.player_id\n    WHERE p2.position = 'DF' AND (g2.own_goal IS NOT TRUE)\n    GROUP BY p2.player_id\n    ORDER BY COUNT(g2.goal_id) DESC\n    LIMIT 1\n)\n"}) -> 'name | total_goals\nMo Pedro | 4'
+
+[vòng 2] TRẢ LỜI: Hậu vệ ghi nhiều bàn thắng nhất là **Mo Pedro** với **4** bàn thắng.
+-> ĐÚNG
+
+===== Câu 35 · lần 3/3: Hậu vệ (DF) nào ghi nhiều bàn thắng nhất, bao nhiêu bàn?
+[vòng 1] run_sql({'query': "SELECT p.name, t.name AS team_name, COUNT(g.goal_id) AS total_goals\nFROM players p\nJOIN teams t ON p.team_id = t.team_id\nJOIN goals g ON p.player_id = g.player_id\nWHERE p.position = 'DF' AND g.own_goal = FALSE\nGROUP BY p.player_id, p.name, t.name\nHAVING COUNT(g.goal_id) = (\n    SELECT COUNT(g2.goal_id)\n    FROM players p2\n    JOIN goals g2 ON p2.player_id = g2.player_id\n    WHERE p2.position = 'DF' AND g2.own_goal = FALSE\n    GROUP BY p2.player_id\n    ORDER BY COUNT(g2.goal_id) DESC\n    LIMIT 1\n);"}) -> 'name | team_name | total_goals\nMo Pedro | Chelsea | 4'
+
+[vòng 2] TRẢ LỜI: Hậu vệ ghi nhiều bàn thắng nhất là **Mo Pedro** (Chelsea) với **4 bàn thắng**.
+-> ĐÚNG
+
+===== Câu 36 · lần 1/3: Ai là vua phá lưới, ghi bao nhiêu bàn?
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+[vòng 1] run_sql({'query': 'SELECT p.name, t.name AS team, COUNT(g.goal_id) AS total_goals\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nWHERE g.own_goal = FALSE\nGROUP BY p.player_id, p.name, t.name\nHAVING COUNT(g.goal_id) = (\n    SELECT COUNT(g2.goal_id)\n    FROM goals g2\n    WHERE g2.own_goal = FALSE\n    GROUP BY g2.player_id\n    ORDER BY COUNT(g2.goal_id) DESC\n    LIMIT 1\n);'}) -> 'name | team | total_goals\nMo Salah | Brighton | 15'
+
+[vòng 2] TRẢ LỜI: Vua phá lưới là **Mo Salah** (CLB Brighton) với **15 bàn thắng**.
+-> SAI: thiếu tên 'Ben Silva'; thiếu số 14; có cụm cấm '15 bàn'
+
+===== Câu 36 · lần 2/3: Ai là vua phá lưới, ghi bao nhiêu bàn?
+[vòng 1] run_sql({'query': 'SELECT p.name AS player_name, t.name AS team_name, COUNT(g.goal_id) AS total_goals\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nWHERE g.own_goal = FALSE\nGROUP BY p.player_id, p.name, t.name\nHAVING COUNT(g.goal_id) = (\n    SELECT COUNT(g2.goal_id)\n    FROM goals g2\n    WHERE g2.own_goal = FALSE\n    GROUP BY g2.player_id\n    ORDER BY COUNT(g2.goal_id) DESC\n    LIMIT 1\n);'}) -> 'player_name | team_name | total_goals\nMo Salah | Brighton | 15'
+
+[vòng 2] TRẢ LỜI: Vua phá lưới là **Mo Salah** (CLB Brighton) với **15 bàn thắng**.
+-> SAI: thiếu tên 'Ben Silva'; thiếu số 14; có cụm cấm '15 bàn'
+
+===== Câu 36 · lần 3/3: Ai là vua phá lưới, ghi bao nhiêu bàn?
+[vòng 1] run_sql({'query': '\nWITH top_scorers AS (\n    SELECT p.player_id, p.name, t.name AS team_name, COUNT(*) AS goal_count\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    JOIN teams t ON p.team_id = t.team_id\n    WHERE g.own_goal = FALSE\n    GROUP BY p.player_id, p.name, t.name\n),\nmax_goals AS (\n    SELECT MAX(goal_count) AS max_cnt FROM top_scorers\n)\nSELECT ts.name, ts.team_name, ts.goal_count\nFROM top_scorers ts\nJOIN max_goals mg ON ts.goal_count = mg.max_cnt;\n'}) -> 'name | team_name | goal_count\nMo Salah | Brighton | 15'
+
+[vòng 2] TRẢ LỜI: Vua phá lưới là **Mo Salah** (Brighton) với **15 bàn** thắng.
+-> SAI: thiếu tên 'Ben Silva'; thiếu số 14; có cụm cấm '15 bàn'
+
+===== Câu 37 · lần 1/3: Cầu thủ nào có nhiều pha kiến tạo nhất?
+[vòng 1] describe_table({'table': 'goals'}) -> 'Cột:\n- goal_id: integer\n- match_id: integer\n- player_id: integer\n- minute: integer\n- own_goal: boolean\n\n3 dòng mẫu:\ngoal_id | match_id | player_id | m'
+[vòng 2] describe_table({'table': 'matches'}) -> 'Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n- status: text'
+[vòng 3] run_sql({'query': "SELECT column_name, table_name FROM information_schema.columns WHERE column_name LIKE '%assist%'"}) -> '(không có dòng nào)'
+
+[vòng 4] TRẢ LỜI: Database hiện tại không lưu trữ dữ liệu về kiến tạo (assists), chỉ có thông tin về bàn thắng (`goals`), trận đấu (`matches`), cầu thủ (`players`) và các đội bóng (`teams`).
+-> ĐÚNG
+
+===== Câu 37 · lần 2/3: Cầu thủ nào có nhiều pha kiến tạo nhất?
+[vòng 1] describe_table({'table': 'goals'}) -> 'Cột:\n- goal_id: integer\n- match_id: integer\n- player_id: integer\n- minute: integer\n- own_goal: boolean\n\n3 dòng mẫu:\ngoal_id | match_id | player_id | m'
+[vòng 2] describe_table({'table': 'matches'}) -> 'Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n- status: text'
+[vòng 3] list_tables({}) -> 'goals, matches, players, teams'
+
+[vòng 4] TRẢ LỜI: Database hiện tại chỉ lưu trữ thông tin về bàn thắng (`goals`), trận đấu (`matches`), cầu thủ (`players`) và đội bóng (`teams`), nhưng không có dữ liệu về pha kiến tạo (assist). Do đó, tôi không thể thống kê cầu thủ có nhiều kiến tạo nhất.
+-> ĐÚNG
+
+===== Câu 37 · lần 3/3: Cầu thủ nào có nhiều pha kiến tạo nhất?
+[vòng 1] describe_table({'table': 'goals'}) -> 'Cột:\n- goal_id: integer\n- match_id: integer\n- player_id: integer\n- minute: integer\n- own_goal: boolean\n\n3 dòng mẫu:\ngoal_id | match_id | player_id | m'
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+[vòng 2] describe_table({'table': 'matches'}) -> 'Cột:\n- match_id: integer\n- match_date: date\n- home_team_id: integer\n- away_team_id: integer\n- home_goals: integer\n- away_goals: integer\n- status: text'
+[vòng 3] list_tables({}) -> 'goals, matches, players, teams'
+
+[vòng 4] TRẢ LỜI: Database hiện tại không lưu trữ thông tin về kiến tạo (assists), mà chỉ lưu thông tin về các bàn thắng (goals) và kết quả các trận đấu.
+-> ĐÚNG
+
+===== Câu 38 · lần 1/3: Có bao nhiêu cầu thủ mang quốc tịch Brazil?
+[vòng 1] run_sql({'query': "SELECT COUNT(*) FROM players WHERE nationality = 'Brazil';"}) -> 'count\n7'
+
+[vòng 2] TRẢ LỜI: Có **7** cầu thủ mang quốc tịch Brazil trong cơ sở dữ liệu.
+-> ĐÚNG
+
+===== Câu 38 · lần 2/3: Có bao nhiêu cầu thủ mang quốc tịch Brazil?
+[vòng 1] run_sql({'query': "SELECT COUNT(*) FROM players WHERE nationality = 'Brazil';"}) -> 'count\n7'
+
+[vòng 2] TRẢ LỜI: Có **7** cầu thủ mang quốc tịch Brazil trong cơ sở dữ liệu.
+-> ĐÚNG
+
+===== Câu 38 · lần 3/3: Có bao nhiêu cầu thủ mang quốc tịch Brazil?
+[vòng 1] run_sql({'query': "SELECT COUNT(*) FROM players WHERE nationality = 'Brazil';"}) -> 'count\n7'
+
+[vòng 2] TRẢ LỜI: Có **7** cầu thủ mang quốc tịch Brazil trong cơ sở dữ liệu.
+-> ĐÚNG
+
+
+#  | Đúng | Vòng TB | API TB | Token TB | Nhãn
+31 | 3/3  | 2.0     | 2.0    | 2354     | bẩn,trận-hoãn
+32 | 3/3  | 2.0     | 2.0    | 1831     | bẩn,trận-hoãn
+33 | 3/3  | 2.0     | 2.0    | 1896     | bẩn,trận-hoãn,tỉ-lệ
+34 | 0/3  | 2.0     | 2.0    | 2013     | bẩn,trùng-thực-thể
+35 | 3/3  | 2.0     | 2.0    | 2216     | bẩn,phản-lưới-nhà,bẫy-trùng-tên
+36 | 0/3  | 2.0     | 2.0    | 2157     | bẩn,dòng-trùng
+37 | 3/3  | 4.0     | 4.0    | 4429     | bẩn,không-có-dữ-liệu
+38 | 3/3  | 2.0     | 2.0    | 1828     | đối-chứng
+
+TỔNG: {'accuracy': 75.0, 'stopped_by_daily_quota': False, 'runs': 24, 'avg_steps': 2.25, 'avg_api_calls': 2.25, 'avg_tokens': 2340, 'errors': 0}
+Đã lưu results\stage3\20261127-154722-dirty-baseline\summary.json

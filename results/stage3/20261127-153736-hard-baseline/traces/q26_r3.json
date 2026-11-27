@@ -1,0 +1,48 @@
+{
+  "id": 26,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "sân-nhà-khách",
+    "xếp-hạng"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội đứng thứ 3 trên bảng xếp hạng là **Brighton** với **22 điểm** sau 14 trận (hiệu số +8, ghi được 25 bàn).",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2545,
+  "seconds": 32.5,
+  "error": null,
+  "question": "Tính điểm theo luật thắng 3, hòa 1, thua 0. Đội nào đứng thứ 3 trên bảng xếp hạng, bao nhiêu điểm?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Tính điểm theo luật thắng 3, hòa 1, thua 0. Đội nào đứng thứ 3 trên bảng xếp hạng, bao nhiêu điểm?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "WITH team_matches AS (\n    SELECT home_team_id AS team_id, home_goals AS goals_for, away_goals AS goals_against FROM matches\n    UNION ALL\n    SELECT away_team_id AS team_id, away_goals AS goals_for, home_goals AS goals_against FROM matches\n),\nmatch_points AS (\n    SELECT \n        team_id,\n        CASE \n            WHEN goals_for > goals_against THEN 3\n            WHEN goals_for = goals_against THEN 1\n            ELSE 0\n        END AS pts,\n        goals_for,\n        goals_against\n    FROM team_matches\n),\nstandings AS (\n    SELECT \n        t.name AS team_name,\n        COUNT(m.team_id) AS played,\n        SUM(m.pts) AS points,\n        SUM(m.goals_for) - SUM(m.goals_against) AS goal_diff,\n        SUM(m.goals_for) AS goals_for,\n        DENSE_RANK() OVER (ORDER BY SUM(m.pts) DESC, (SUM(m.goals_for) - SUM(m.goals_against)) DESC, SUM(m.goals_for) DESC) as rank\n    FROM match_points m\n    JOIN teams t ON m.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT rank, team_name, points, played, goal_diff, goals_for\nFROM standings\nWHERE rank = 3;"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "rank | team_name | points | played | goal_diff | goals_for\n3 | Brighton | 22 | 14 | 8 | 25"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội đứng thứ 3 trên bảng xếp hạng là **Brighton** với **22 điểm** sau 14 trận (hiệu số +8, ghi được 25 bàn).",
+      "tool_calls": []
+    }
+  ]
+}

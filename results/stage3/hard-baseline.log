@@ -1,0 +1,240 @@
+CẤU HÌNH: {'label': 'hard-baseline', 'model': 'gemini-3.5-flash-lite', 'repeat': 3, 'tie_hint': True, 'no_describe': False, 'schema_in_system': True, 'questions': 'eval_questions_v2.json'} 
+LƯU VÀO: results\stage3\20261127-153736-hard-baseline
+
+===== Câu 21 · lần 1/3: Đội nào có chuỗi thắng liên tiếp dài nhất (xét theo thứ tự ngày thi đấu), dài bao nhiêu trận?
+[vòng 1] run_sql({'query': '\nWITH matches_with_winner AS (\n    SELECT \n        match_id,\n        match_date,\n        home_team_id AS team_id,\n        CASE \n            WHEN home_goals > away_goals THEN 1 \n            ELSE 0 \n        END AS is_win\n    FROM matches\n    UNION ALL\n    SELECT \n        match_id,\n        match_date,\n        away_team_id AS team_id,\n        CASE \n            WHEN away_goals > home_goals THEN 1 \n            ELSE 0 \n        END AS is_win\n    FROM matches\n),\nteam_matches AS (\n    SELECT \n        team_id,\n        match_date,\n        match_id,\n        is_win,\n        SUM(CASE WHEN is_win = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY team_id ORDER BY match_date, match_id) AS grp\n    FROM matches_with_winner\n),\nstreaks AS (\n    SELECT \n        team_id,\n        COUNT(*) AS streak_length\n    FROM team_matches\n    WHERE is_win = 1\n    GROUP BY team_id, grp\n),\nmax_streak AS (\n    SELECT MAX(streak_length) AS max_len FROM streaks\n)\nSELECT \n    t.name AS team_name,\n    s.streak_length\nFROM streaks s\nJOIN max_streak m ON s.streak_length = m.max_len\nJOIN teams t ON s.team_id = t.team_id\n'}) -> 'team_name | streak_length\nLiverpool | 6'
+
+[vòng 2] TRẢ LỜI: Đội có chuỗi thắng liên tiếp dài nhất là **Liverpool** với **6 trận**.
+-> ĐÚNG
+
+===== Câu 21 · lần 2/3: Đội nào có chuỗi thắng liên tiếp dài nhất (xét theo thứ tự ngày thi đấu), dài bao nhiêu trận?
+[vòng 1] run_sql({'query': '\nWITH match_results AS (\n    SELECT \n        match_id,\n        match_date,\n        home_team_id AS team_id,\n        CASE WHEN home_goals > away_goals THEN 1 ELSE 0 END AS is_win\n    FROM matches\n    UNION ALL\n    SELECT \n        match_id,\n        match_date,\n        away_team_id AS team_id,\n        CASE WHEN away_goals > home_goals THEN 1 ELSE 0 END AS is_win\n    FROM matches\n),\nranked_matches AS (\n    SELECT \n        team_id,\n        match_date,\n        match_id,\n        is_win,\n        ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY match_date, match_id) as rn,\n        SUM(CASE WHEN is_win = 0 THEN 1 ELSE 0 END) OVER (PARTITION BY team_id ORDER BY match_date, match_id) as grp\n    FROM match_results\n),\nstreaks AS (\n    SELECT \n        team_id,\n        COUNT(*) as streak_length\n    FROM ranked_matches\n    WHERE is_win = 1\n    GROUP BY team_id, grp\n)\nSELECT \n    t.name AS team_name,\n    s.streak_length\nFROM streaks s\nJOIN teams t ON s.team_id = t.team_id\nWHERE s.streak_length = (SELECT MAX(streak_length) FROM streaks);\n'}) -> 'team_name | streak_length\nLiverpool | 6'
+
+[vòng 2] TRẢ LỜI: Đội có chuỗi thắng liên tiếp dài nhất là **Liverpool** với **6 trận** thắng liên tiếp.
+-> ĐÚNG
+
+===== Câu 21 · lần 3/3: Đội nào có chuỗi thắng liên tiếp dài nhất (xét theo thứ tự ngày thi đấu), dài bao nhiêu trận?
+[vòng 1] run_sql({'query': 'WITH team_matches AS (\n    SELECT \n        match_id,\n        match_date,\n        home_team_id AS team_id,\n        CASE WHEN home_goals > away_goals THEN 1 ELSE 0 END AS is_win\n    FROM matches\n    UNION ALL\n    SELECT \n        match_id,\n        match_date,\n        away_team_id AS team_id,\n        CASE WHEN away_goals > home_goals THEN 1 ELSE 0 END AS is_win\n    FROM matches\n),\nranked_matches AS (\n    SELECT \n        team_id,\n        match_date,\n        match_id,\n        is_win,\n        ROW_NUMBER() OVER (PARTITION BY team_id ORDER BY match_date, match_id) -\n        ROW_NUMBER() OVER (PARTITION BY team_id, is_win ORDER BY match_date, match_id) AS streak_group\n    FROM team_matches\n),\nstreaks AS (\n    SELECT \n        team_id,\n        is_win,\n        COUNT(*) AS streak_length\n    FROM ranked_matches\n    WHERE is_win = 1\n    GROUP BY team_id, is_win, streak_group\n),\nmax_streak AS (\n    SELECT MAX(streak_length) AS max_len FROM streaks\n)\nSELECT \n    t.name AS team_name,\n    s.streak_length\nFROM streaks s\nJOIN teams t ON s.team_id = t.team_id\nJOIN max_streak m ON s.streak_length = m.max_len;'}) -> 'team_name | streak_length\nLiverpool | 6'
+
+[vòng 2] TRẢ LỜI: Đội có chuỗi thắng liên tiếp dài nhất là **Liverpool** với **6 trận**.
+-> ĐÚNG
+
+===== Câu 22 · lần 1/3: Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?
+[vòng 1] run_sql({'query': '\n  SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\n  FROM goals g\n  JOIN players p ON g.player_id = p.player_id\n  GROUP BY p.player_id, p.name\n  ORDER BY match_count DESC\n  LIMIT 5;\n'}) -> 'name | match_count\nBen Silva | 9\nMo Salah | 8\nKai Silva | 8\nKai Silva | 8\nJoao Watkins | 7'
+[vòng 2] run_sql({'query': '\n  WITH match_counts AS (\n    SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    GROUP BY p.player_id, p.name\n  )\n  SELECT name, match_count\n  FROM match_counts\n  WHERE match_count = (SELECT MAX(match_count) FROM match_counts);\n'}) -> 'name | match_count\nBen Silva | 9'
+
+[vòng 3] TRẢ LỜI: Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva** với **9 trận**.
+-> ĐÚNG
+
+===== Câu 22 · lần 2/3: Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?
+[vòng 1] run_sql({'query': 'SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nGROUP BY p.player_id, p.name\nORDER BY match_count DESC\nLIMIT 5;'}) -> 'name | match_count\nBen Silva | 9\nMo Salah | 8\nKai Silva | 8\nKai Silva | 8\nJoao Watkins | 7'
+[vòng 2] run_sql({'query': 'WITH counts AS (\n  SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\n  FROM goals g\n  JOIN players p ON g.player_id = p.player_id\n  GROUP BY p.player_id, p.name\n)\nSELECT name, match_count\nFROM counts\nWHERE match_count = (SELECT MAX(match_count) FROM counts);'}) -> 'name | match_count\nBen Silva | 9'
+
+[vòng 3] TRẢ LỜI: Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva**, với **9** trận đấu khác nhau.
+-> ĐÚNG
+
+===== Câu 22 · lần 3/3: Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?
+[vòng 1] run_sql({'query': '\nSELECT p.name, COUNT(DISTINCT g.match_id) AS matches_scored\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nGROUP BY p.player_id, p.name\nORDER BY matches_scored DESC\nLIMIT 5;\n'}) -> 'name | matches_scored\nBen Silva | 9\nMo Salah | 8\nKai Silva | 8\nKai Silva | 8\nJoao Watkins | 7'
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+[vòng 2] run_sql({'query': '\nWITH player_matches AS (\n    SELECT p.name, COUNT(DISTINCT g.match_id) AS matches_scored\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    GROUP BY p.player_id, p.name\n)\nSELECT name, matches_scored\nFROM player_matches\nWHERE matches_scored = (SELECT MAX(matches_scored) FROM player_matches);\n'}) -> 'name | matches_scored\nBen Silva | 9'
+
+[vòng 3] TRẢ LỜI: Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva** với **9 trận đấu**.
+-> ĐÚNG
+
+===== Câu 23 · lần 1/3: Những cầu thủ nào lập hat-trick (ghi từ 3 bàn trở lên trong một trận)?
+[vòng 1] run_sql({'query': 'SELECT p.name, t.name AS team_name, COUNT(g.goal_id) AS goals_in_match, m.match_id, m.match_date\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nJOIN matches m ON g.match_id = m.match_id\nGROUP BY p.player_id, p.name, t.name, m.match_id, m.match_date\nHAVING COUNT(g.goal_id) >= 3\nORDER BY goals_in_match DESC, m.match_date;'}) -> 'name | team_name | goals_in_match | match_id | match_date\nLeo White | Newcastle | 3 | 9 | 2026-08-23\nAlex White | Brighton | 3 | 18 | 2026-09-04\nJoao '
+
+[vòng 2] TRẢ LỜI: Những cầu thủ đã lập hat-trick (ghi từ 3 bàn trở lên trong một trận):
+
+1. **Leo White** (Newcastle) - 3 bàn trong trận gặp Newcastle ngày 23/08/2026 (Match ID: 9)
+2. **Alex White** (Brighton) - 3 bàn trong trận ngày 04/09/2026 (Match ID: 18)
+3. **Joao Palmer** (Man City) - 3 bàn trong trận ngày 13/09/2026 (Match ID: 27)
+4. **Ben Silva** (Liverpool) - 3 bàn trong trận ngày 03/10/2026 (Match ID: 31)
+-> ĐÚNG
+
+===== Câu 23 · lần 2/3: Những cầu thủ nào lập hat-trick (ghi từ 3 bàn trở lên trong một trận)?
+[vòng 1] run_sql({'query': 'SELECT p.name AS player_name, t.name AS team_name, m.match_date, COUNT(g.goal_id) AS goals_in_match\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nJOIN matches m ON g.match_id = m.match_id\nGROUP BY p.player_id, p.name, t.name, m.match_id, m.match_date\nHAVING COUNT(g.goal_id) >= 3\nORDER BY goals_in_match DESC, m.match_date;'}) -> 'player_name | team_name | match_date | goals_in_match\nLeo White | Newcastle | 2026-08-23 | 3\nAlex White | Brighton | 2026-09-04 | 3\nJoao Palmer | Man '
+
+[vòng 2] TRẢ LỜI: Những cầu thủ đã lập hat-trick (ghi từ 3 bàn trở lên trong một trận):
+
+1. **Leo White** (Newcastle) - 3 bàn vào ngày 23/08/2026
+2. **Alex White** (Brighton) - 3 bàn vào ngày 04/09/2026
+3. **Joao Palmer** (Man City) - 3 bàn vào ngày 13/09/2026
+4. **Ben Silva** (Liverpool) - 3 bàn vào ngày 03/10/2026
+-> ĐÚNG
+
+===== Câu 23 · lần 3/3: Những cầu thủ nào lập hat-trick (ghi từ 3 bàn trở lên trong một trận)?
+[vòng 1] run_sql({'query': 'SELECT p.name, t.name AS team_name, m.match_date, COUNT(g.goal_id) AS goals_in_match\nFROM goals g\nJOIN players p ON g.player_id = p.player_id\nJOIN teams t ON p.team_id = t.team_id\nJOIN matches m ON g.match_id = m.match_id\nGROUP BY p.player_id, p.name, t.name, m.match_id, m.match_date\nHAVING COUNT(g.goal_id) >= 3\nORDER BY goals_in_match DESC, m.match_date;'}) -> 'name | team_name | match_date | goals_in_match\nLeo White | Newcastle | 2026-08-23 | 3\nAlex White | Brighton | 2026-09-04 | 3\nJoao Palmer | Man City | '
+
+[vòng 2] TRẢ LỜI: Những cầu thủ đã lập hat-trick (ghi từ 3 bàn trở lên trong một trận):
+
+1. **Leo White** (Newcastle) - 3 bàn trong trận ngày 23/08/2026
+2. **Alex White** (Brighton) - 3 bàn trong trận ngày 04/09/2026
+3. **Joao Palmer** (Man City) - 3 bàn trong trận ngày 13/09/2026
+4. **Ben Silva** (Liverpool) - 3 bàn trong trận ngày 03/10/2026
+-> ĐÚNG
+
+===== Câu 24 · lần 1/3: Có bao nhiêu trận cả hai đội đều ghi bàn?
+[vòng 1] run_sql({'query': 'SELECT COUNT(*) FROM matches WHERE home_goals > 0 AND away_goals > 0;'}) -> 'count\n31'
+
+[vòng 2] TRẢ LỜI: Có **31** trận đấu mà cả hai đội đều ghi bàn.
+-> ĐÚNG
+
+===== Câu 24 · lần 2/3: Có bao nhiêu trận cả hai đội đều ghi bàn?
+[vòng 1] run_sql({'query': 'SELECT COUNT(*) FROM matches WHERE home_goals > 0 AND away_goals > 0;'}) -> 'count\n31'
+
+[vòng 2] TRẢ LỜI: Có **31** trận đấu mà cả hai đội đều ghi bàn.
+-> ĐÚNG
+
+===== Câu 24 · lần 3/3: Có bao nhiêu trận cả hai đội đều ghi bàn?
+[vòng 1] run_sql({'query': 'SELECT COUNT(*) FROM matches WHERE home_goals > 0 AND away_goals > 0;'}) -> 'count\n31'
+
+[vòng 2] TRẢ LỜI: Có **31** trận đấu mà cả hai đội đều ghi bàn.
+-> ĐÚNG
+
+===== Câu 25 · lần 1/3: Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?
+[vòng 1] run_sql({'query': "\nSELECT \n    t_home.name AS home_team,\n    m.home_goals,\n    t_away.name AS away_team,\n    m.away_goals,\n    m.match_date\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Liverpool' AND t_away.name = 'Chelsea')\n   OR (t_home.name = 'Chelsea' AND t_away.name = 'Liverpool');\n"}) -> 'home_team | home_goals | away_team | away_goals | match_date\nChelsea | 2 | Liverpool | 1 | 2026-09-10\nLiverpool | 2 | Chelsea | 3 | 2026-09-12'
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+[vòng 2] run_sql({'query': "\nSELECT \n    SUM(CASE WHEN t_home.name = 'Liverpool' THEN m.home_goals ELSE m.away_goals END) AS liverpool_goals,\n    SUM(CASE WHEN t_home.name = 'Chelsea' THEN m.home_goals ELSE m.away_goals END) AS chelsea_goals\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Liverpool' AND t_away.name = 'Chelsea')\n   OR (t_home.name = 'Chelsea' AND t_away.name = 'Liverpool');\n"}) -> 'liverpool_goals | chelsea_goals\n3 | 5'
+
+[vòng 3] TRẢ LỜI: Trong hai lượt đối đầu giữa Liverpool và Chelsea:
+- **Liverpool** ghi được **3** bàn.
+- **Chelsea** ghi được **5** bàn. 
+
+Tổng tỉ số qua hai trận là **5–3 nghiêng về Chelsea**. 
+
+*(Chi tiết các trận: Chelsea thắng Liverpool 2-1 và Liverpool thua Chelsea 2-3).*
+-> ĐÚNG
+
+===== Câu 25 · lần 2/3: Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?
+[vòng 1] run_sql({'query': "\nSELECT \n    t_home.name AS home_team, \n    m.home_goals, \n    t_away.name AS away_team, \n    m.away_goals,\n    m.match_date\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Liverpool' AND t_away.name = 'Chelsea')\n   OR (t_home.name = 'Chelsea' AND t_away.name = 'Liverpool');\n"}) -> 'home_team | home_goals | away_team | away_goals | match_date\nChelsea | 2 | Liverpool | 1 | 2026-09-10\nLiverpool | 2 | Chelsea | 3 | 2026-09-12'
+[vòng 2] run_sql({'query': "\nSELECT \n    SUM(CASE WHEN t_home.name = 'Liverpool' THEN m.home_goals ELSE m.away_goals END) AS liverpool_goals,\n    SUM(CASE WHEN t_home.name = 'Chelsea' THEN m.home_goals ELSE m.away_goals END) AS chelsea_goals\nFROM matches m\nJOIN teams t_home ON m.home_team_id = t_home.team_id\nJOIN teams t_away ON m.away_team_id = t_away.team_id\nWHERE (t_home.name = 'Liverpool' AND t_away.name = 'Chelsea')\n   OR (t_home.name = 'Chelsea' AND t_away.name = 'Liverpool');\n"}) -> 'liverpool_goals | chelsea_goals\n3 | 5'
+
+[vòng 3] TRẢ LỜI: Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là **Liverpool ghi 3 bàn, Chelsea ghi 5 bàn** (Chelsea thắng chung cuộc 5–3).
+
+Chi tiết các trận đấu:
+- Chelsea 2–1 Liverpool
+- Liverpool 2–3 Chelsea
+-> ĐÚNG
+
+===== Câu 25 · lần 3/3: Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?
+[vòng 1] run_sql({'query': "\nSELECT \n    m.match_id,\n    m.match_date,\n    ht.name AS home_team,\n    m.home_goals,\n    at.name AS away_team,\n    m.away_goals\nFROM matches m\nJOIN teams ht ON m.home_team_id = ht.team_id\nJOIN teams at ON m.away_team_id = at.team_id\nWHERE (ht.name = 'Liverpool' AND at.name = 'Chelsea')\n   OR (ht.name = 'Chelsea' AND at.name = 'Liverpool');\n"}) -> 'match_id | match_date | home_team | home_goals | away_team | away_goals\n24 | 2026-09-10 | Chelsea | 2 | Liverpool | 1\n26 | 2026-09-12 | Liverpool | 2 '
+[vòng 2] run_sql({'query': "\nSELECT \n    SUM(CASE WHEN ht.name = 'Liverpool' THEN m.home_goals ELSE 0 END) +\n    SUM(CASE WHEN at.name = 'Liverpool' THEN m.away_goals ELSE 0 END) AS liverpool_goals,\n    \n    SUM(CASE WHEN ht.name = 'Chelsea' THEN m.home_goals ELSE 0 END) +\n    SUM(CASE WHEN at.name = 'Chelsea' THEN m.away_goals ELSE 0 END) AS chelsea_goals\nFROM matches m\nJOIN teams ht ON m.home_team_id = ht.team_id\nJOIN teams at ON m.away_team_id = at.team_id\nWHERE (ht.name = 'Liverpool' AND at.name = 'Chelsea')\n   OR (ht.name = 'Chelsea' AND at.name = 'Liverpool');\n"}) -> 'liverpool_goals | chelsea_goals\n3 | 5'
+
+[vòng 3] TRẢ LỜI: Trong hai lượt đối đầu giữa Liverpool và Chelsea:
+- **Liverpool** ghi được: **3 bàn**
+- **Chelsea** ghi được: **5 bàn**
+
+Chi tiết các trận đấu:
+1. Chelsea 2 - 1 Liverpool (ngày 10/09/2026)
+2. Liverpool 2 - 3 Chelsea (ngày 12/09/2026)
+-> ĐÚNG
+
+===== Câu 26 · lần 1/3: Tính điểm theo luật thắng 3, hòa 1, thua 0. Đội nào đứng thứ 3 trên bảng xếp hạng, bao nhiêu điểm?
+[vòng 1] run_sql({'query': '\nWITH match_results AS (\n    SELECT \n        home_team_id AS team_id,\n        CASE \n            WHEN home_goals > away_goals THEN 3\n            WHEN home_goals = away_goals THEN 1\n            ELSE 0\n        END AS points\n    FROM matches\n    UNION ALL\n    SELECT \n        away_team_id AS team_id,\n        CASE \n            WHEN away_goals > home_goals THEN 3\n            WHEN away_goals = home_goals THEN 1\n            ELSE 0\n        END AS points\n    FROM matches\n),\nteam_points AS (\n    SELECT \n        team_id,\n        SUM(points) AS total_points\n    FROM match_results\n    GROUP BY team_id\n),\nranked_teams AS (\n    SELECT \n        t.name,\n        tp.total_points,\n        DENSE_RANK() OVER (ORDER BY tp.total_points DESC) as rnk\n    FROM team_points tp\n    JOIN teams t ON tp.team_id = t.team_id\n)\nSELECT name, total_points\nFROM ranked_teams\nWHERE rnk = 3;\n'}) -> 'name | total_points\nBrighton | 22'
+
+[vòng 2] TRẢ LỜI: Đội đứng thứ 3 trên bảng xếp hạng là **Brighton** với **22 điểm**.
+-> ĐÚNG
+
+===== Câu 26 · lần 2/3: Tính điểm theo luật thắng 3, hòa 1, thua 0. Đội nào đứng thứ 3 trên bảng xếp hạng, bao nhiêu điểm?
+[vòng 1] run_sql({'query': '\nWITH match_results AS (\n    SELECT \n        home_team_id AS team_id,\n        CASE \n            WHEN home_goals > away_goals THEN 3\n            WHEN home_goals = away_goals THEN 1\n            ELSE 0\n        END AS points\n    FROM matches\n    UNION ALL\n    SELECT \n        away_team_id AS team_id,\n        CASE \n            WHEN away_goals > home_goals THEN 3\n            WHEN away_goals = home_goals THEN 1\n            ELSE 0\n        END AS points\n    FROM matches\n),\nteam_points AS (\n    SELECT \n        team_id,\n        SUM(points) AS total_points\n    FROM match_results\n    GROUP BY team_id\n),\nranked_teams AS (\n    SELECT \n        t.name,\n        tp.total_points,\n        DENSE_RANK() OVER (ORDER BY tp.total_points DESC) as rnk\n    FROM team_points tp\n    JOIN teams t ON tp.team_id = t.team_id\n)\nSELECT name, total_points\nFROM ranked_teams\nWHERE rnk = 3;\n'}) -> 'name | total_points\nBrighton | 22'
+
+[vòng 2] TRẢ LỜI: Đội đứng thứ 3 trên bảng xếp hạng là **Brighton** với **22 điểm**.
+-> ĐÚNG
+
+===== Câu 26 · lần 3/3: Tính điểm theo luật thắng 3, hòa 1, thua 0. Đội nào đứng thứ 3 trên bảng xếp hạng, bao nhiêu điểm?
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+[vòng 1] run_sql({'query': 'WITH team_matches AS (\n    SELECT home_team_id AS team_id, home_goals AS goals_for, away_goals AS goals_against FROM matches\n    UNION ALL\n    SELECT away_team_id AS team_id, away_goals AS goals_for, home_goals AS goals_against FROM matches\n),\nmatch_points AS (\n    SELECT \n        team_id,\n        CASE \n            WHEN goals_for > goals_against THEN 3\n            WHEN goals_for = goals_against THEN 1\n            ELSE 0\n        END AS pts,\n        goals_for,\n        goals_against\n    FROM team_matches\n),\nstandings AS (\n    SELECT \n        t.name AS team_name,\n        COUNT(m.team_id) AS played,\n        SUM(m.pts) AS points,\n        SUM(m.goals_for) - SUM(m.goals_against) AS goal_diff,\n        SUM(m.goals_for) AS goals_for,\n        DENSE_RANK() OVER (ORDER BY SUM(m.pts) DESC, (SUM(m.goals_for) - SUM(m.goals_against)) DESC, SUM(m.goals_for) DESC) as rank\n    FROM match_points m\n    JOIN teams t ON m.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT rank, team_name, points, played, goal_diff, goals_for\nFROM standings\nWHERE rank = 3;'}) -> 'rank | team_name | points | played | goal_diff | goals_for\n3 | Brighton | 22 | 14 | 8 | 25'
+
+[vòng 2] TRẢ LỜI: Đội đứng thứ 3 trên bảng xếp hạng là **Brighton** với **22 điểm** sau 14 trận (hiệu số +8, ghi được 25 bàn).
+-> ĐÚNG
+
+===== Câu 27 · lần 1/3: Trong tháng 10/2026, đội nào có hiệu số bàn thắng bại cao nhất, hiệu số bao nhiêu?
+[vòng 1] run_sql({'query': "\nWITH team_matches AS (\n    SELECT \n        home_team_id AS team_id,\n        home_goals AS goals_for,\n        away_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n    \n    UNION ALL\n    \n    SELECT \n        away_team_id AS team_id,\n        away_goals AS goals_for,\n        home_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n),\nteam_diff AS (\n    SELECT \n        t.name,\n        SUM(tm.goals_for - tm.goals_against) AS goal_difference\n    FROM team_matches tm\n    JOIN teams t ON tm.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT name, goal_difference\nFROM team_diff\nWHERE goal_difference = (SELECT MAX(goal_difference) FROM team_diff);\n"}) -> 'name | goal_difference\nChelsea | 6'
+
+[vòng 2] TRẢ LỜI: Trong tháng 10/2026, đội có hiệu số bàn thắng bại cao nhất là **Chelsea** với hiệu số **+6**.
+-> ĐÚNG
+
+===== Câu 27 · lần 2/3: Trong tháng 10/2026, đội nào có hiệu số bàn thắng bại cao nhất, hiệu số bao nhiêu?
+[vòng 1] run_sql({'query': "\nWITH team_matches AS (\n    SELECT \n        home_team_id AS team_id, \n        home_goals AS goals_for, \n        away_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n    \n    UNION ALL\n    \n    SELECT \n        away_team_id AS team_id, \n        away_goals AS goals_for, \n        home_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n),\nteam_diff AS (\n    SELECT \n        t.name AS team_name,\n        SUM(tm.goals_for - tm.goals_against) AS goal_difference\n    FROM team_matches tm\n    JOIN teams t ON tm.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n),\nranked_teams AS (\n    SELECT \n        team_name,\n        goal_difference,\n        RANK() OVER (ORDER BY goal_difference DESC) as rnk\n    FROM team_diff\n)\nSELECT team_name, goal_difference\nFROM ranked_teams\nWHERE rnk = 1;\n"}) -> 'team_name | goal_difference\nChelsea | 6'
+
+[vòng 2] TRẢ LỜI: Trong tháng 10/2026, đội có hiệu số bàn thắng bại cao nhất là **Chelsea** với hiệu số **+6**.
+-> ĐÚNG
+
+===== Câu 27 · lần 3/3: Trong tháng 10/2026, đội nào có hiệu số bàn thắng bại cao nhất, hiệu số bao nhiêu?
+[vòng 1] run_sql({'query': "\nWITH team_matches AS (\n    SELECT \n        home_team_id AS team_id, \n        home_goals AS goals_for, \n        away_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n    \n    UNION ALL\n    \n    SELECT \n        away_team_id AS team_id, \n        away_goals AS goals_for, \n        home_goals AS goals_against\n    FROM matches\n    WHERE match_date >= '2026-10-01' AND match_date <= '2026-10-31'\n),\nteam_diff AS (\n    SELECT \n        t.name AS team_name,\n        SUM(tm.goals_for - tm.goals_against) AS goal_difference\n    FROM team_matches tm\n    JOIN teams t ON tm.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n),\nranked_teams AS (\n    SELECT \n        team_name,\n        goal_difference,\n        RANK() OVER (ORDER BY goal_difference DESC) as rnk\n    FROM team_diff\n)\nSELECT team_name, goal_difference\nFROM ranked_teams\nWHERE rnk = 1;\n"}) -> 'team_name | goal_difference\nChelsea | 6'
+
+[vòng 2] TRẢ LỜI: Trong tháng 10/2026, đội có hiệu số bàn thắng bại cao nhất là **Chelsea** với hiệu số **+6**.
+-> ĐÚNG
+
+===== Câu 28 · lần 1/3: Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?
+[vòng 1] run_sql({'query': '\nWITH match_stats AS (\n    SELECT \n        m.match_id,\n        CASE WHEN EXISTS (\n            SELECT 1 FROM goals g WHERE g.match_id = m.match_id AND g.minute > 80\n        ) THEN 1 ELSE 0 END AS has_late_goal\n    FROM matches m\n)\nSELECT \n    ROUND(100.0 * SUM(has_late_goal) / COUNT(*), 2) AS percentage,\n    SUM(has_late_goal) AS matches_with_late_goal,\n    COUNT(*) AS total_matches\nFROM match_stats;\n'}) -> 'percentage | matches_with_late_goal | total_matches\n39.29 | 22 | 56'
+
+[vòng 2] TRẢ LỜI: **39.29%** số trận đấu (22 trên tổng số 56 trận) có ít nhất một bàn thắng được ghi sau phút 80.
+-> ĐÚNG
+
+===== Câu 28 · lần 2/3: Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?
+[vòng 1] run_sql({'query': '\nWITH total_matches AS (\n    SELECT COUNT(*) AS cnt FROM matches\n),\nmatches_with_late_goal AS (\n    SELECT COUNT(DISTINCT m.match_id) AS cnt\n    FROM matches m\n    JOIN goals g ON m.match_id = g.match_id\n    WHERE g.minute > 80\n)\nSELECT \n    l.cnt AS late_matches,\n    t.cnt AS total_matches,\n    ROUND(100.0 * l.cnt / t.cnt, 2) AS percentage\nFROM total_matches t, matches_with_late_goal l;\n'}) -> 'late_matches | total_matches | percentage\n22 | 56 | 39.29'
+
+[vòng 2] TRẢ LỜI: Có **39.29%** số trận đấu (22 trên tổng số 56 trận) có ít nhất một bàn thắng được ghi sau phút 80.
+-> ĐÚNG
+
+===== Câu 28 · lần 3/3: Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?
+[vòng 1] run_sql({'query': '\nWITH total_matches AS (\n    SELECT COUNT(*) AS cnt FROM matches\n),\nmatches_after_80 AS (\n    SELECT COUNT(DISTINCT m.match_id) AS cnt\n    FROM matches m\n    JOIN goals g ON m.match_id = g.match_id\n    WHERE g.minute > 80\n)\nSELECT \n    ROUND(100.0 * a.cnt / t.cnt, 2) AS percentage\nFROM total_matches t, matches_after_80 a;\n'}) -> 'percentage\n39.29'
+[llm] 429 quá giới hạn request, lần 1, đợi 30s rồi thử lại
+
+[vòng 2] TRẢ LỜI: **39.29%** số trận đấu có ít nhất một bàn thắng được ghi sau phút 80.
+-> ĐÚNG
+
+===== Câu 29 · lần 1/3: Đội nào ghi bàn ở hiệp 2 (từ phút 46) nhiều hơn hiệp 1 với cách biệt lớn nhất, cách biệt bao nhiêu?
+[vòng 1] run_sql({'query': '\nWITH team_goals AS (\n    SELECT \n        t.team_id,\n        t.name AS team_name,\n        SUM(CASE WHEN g.minute <= 45 THEN 1 ELSE 0 END) AS h1_goals,\n        SUM(CASE WHEN g.minute >= 46 THEN 1 ELSE 0 END) AS h2_goals\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    JOIN teams t ON p.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n),\ndiffs AS (\n    SELECT \n        team_name,\n        h1_goals,\n        h2_goals,\n        (h2_goals - h1_goals) AS diff\n    FROM team_goals\n    WHERE h2_goals > h1_goals\n)\nSELECT team_name, h1_goals, h2_goals, diff\nFROM diffs\nWHERE diff = (SELECT MAX(diff) FROM diffs);\n'}) -> 'team_name | h1_goals | h2_goals | diff\nLiverpool | 12 | 19 | 7'
+
+[vòng 2] TRẢ LỜI: Đội ghi bàn ở hiệp 2 nhiều hơn hiệp 1 với cách biệt lớn nhất là **Liverpool** (ghi 19 bàn ở hiệp 2 và 12 bàn ở hiệp 1), với cách biệt **7 bàn**.
+-> ĐÚNG
+
+===== Câu 29 · lần 2/3: Đội nào ghi bàn ở hiệp 2 (từ phút 46) nhiều hơn hiệp 1 với cách biệt lớn nhất, cách biệt bao nhiêu?
+[vòng 1] run_sql({'query': '\nWITH team_goals AS (\n    SELECT \n        t.team_id,\n        t.name AS team_name,\n        SUM(CASE WHEN g.minute <= 45 THEN 1 ELSE 0 END) AS h1_goals,\n        SUM(CASE WHEN g.minute >= 46 THEN 1 ELSE 0 END) AS h2_goals\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    JOIN teams t ON p.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n),\ndiffs AS (\n    SELECT \n        team_name,\n        h1_goals,\n        h2_goals,\n        (h2_goals - h1_goals) AS diff\n    FROM team_goals\n    WHERE h2_goals > h1_goals\n)\nSELECT team_name, h1_goals, h2_goals, diff\nFROM diffs\nWHERE diff = (SELECT MAX(diff) FROM diffs);\n'}) -> 'team_name | h1_goals | h2_goals | diff\nLiverpool | 12 | 19 | 7'
+
+[vòng 2] TRẢ LỜI: Đội ghi bàn ở hiệp 2 nhiều hơn hiệp 1 với cách biệt lớn nhất là **Liverpool** (ghi 19 bàn ở hiệp 2 và 12 bàn ở hiệp 1), với cách biệt **7 bàn**.
+-> ĐÚNG
+
+===== Câu 29 · lần 3/3: Đội nào ghi bàn ở hiệp 2 (từ phút 46) nhiều hơn hiệp 1 với cách biệt lớn nhất, cách biệt bao nhiêu?
+[vòng 1] run_sql({'query': '\nWITH team_goals AS (\n    SELECT \n        t.name AS team_name,\n        SUM(CASE WHEN g.minute <= 45 THEN 1 ELSE 0 END) AS goals_h1,\n        SUM(CASE WHEN g.minute >= 46 THEN 1 ELSE 0 END) AS goals_h2\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    JOIN teams t ON p.team_id = t.team_id\n    GROUP BY t.team_id, t.name\n),\ndiffs AS (\n    SELECT \n        team_name,\n        goals_h1,\n        goals_h2,\n        (goals_h2 - goals_h1) AS diff\n    FROM team_goals\n    WHERE goals_h2 > goals_h1\n)\nSELECT team_name, goals_h1, goals_h2, diff\nFROM diffs\nWHERE diff = (SELECT MAX(diff) FROM diffs);\n'}) -> 'team_name | goals_h1 | goals_h2 | diff\nLiverpool | 12 | 19 | 7'
+
+[vòng 2] TRẢ LỜI: Đội ghi bàn ở hiệp 2 nhiều hơn hiệp 1 với cách biệt lớn nhất là **Liverpool** (Hiệp 1: 12 bàn, Hiệp 2: 19 bàn), với cách biệt **7 bàn**.
+-> ĐÚNG
+
+===== Câu 30 · lần 1/3: Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?
+[vòng 1] run_sql({'query': '\nWITH team_home_stats AS (\n    SELECT \n        t.name AS team_name,\n        AVG(m.home_goals) AS avg_home_goals\n    FROM teams t\n    JOIN matches m ON t.team_id = m.home_team_id\n    GROUP BY t.team_id, t.name\n),\nmax_avg AS (\n    SELECT MAX(avg_home_goals) AS max_val FROM team_home_stats\n)\nSELECT team_name, avg_home_goals\nFROM team_home_stats, max_avg\nWHERE avg_home_goals = max_val;\n'}) -> 'team_name | avg_home_goals\nLiverpool | 2.5714285714285714'
+
+[vòng 2] TRẢ LỜI: Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình khoảng **2.57** bàn/trận.
+-> ĐÚNG
+
+===== Câu 30 · lần 2/3: Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?
+[vòng 1] run_sql({'query': 'WITH team_home_goals AS (\n    SELECT t.name AS team_name, AVG(m.home_goals) AS avg_home_goals, COUNT(m.match_id) AS home_matches\n    FROM teams t\n    JOIN matches m ON t.team_id = m.home_team_id\n    GROUP BY t.team_id, t.name\n),\nranked AS (\n    SELECT team_name, avg_home_goals,\n           RANK() OVER (ORDER BY avg_home_goals DESC) as rnk\n    FROM team_home_goals\n)\nSELECT team_name, ROUND(avg_home_goals::numeric, 2) AS avg_home_goals\nFROM ranked\nWHERE rnk = 1;'}) -> 'team_name | avg_home_goals\nLiverpool | 2.57'
+
+[vòng 2] TRẢ LỜI: Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình **2.57** bàn/trận.
+-> ĐÚNG
+
+===== Câu 30 · lần 3/3: Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?
+[vòng 1] run_sql({'query': 'SELECT t.name AS team_name, ROUND(AVG(m.home_goals)::numeric, 2) AS avg_home_goals\nFROM matches m\nJOIN teams t ON m.home_team_id = t.team_id\nGROUP BY t.team_id, t.name\nORDER BY avg_home_goals DESC\nLIMIT 5'}) -> 'team_name | avg_home_goals\nLiverpool | 2.57\nBrighton | 2.00\nChelsea | 1.86\nMan City | 1.86\nTottenham | 1.71'
+[vòng 2] run_sql({'query': 'WITH avg_goals AS (\n    SELECT t.name AS team_name, AVG(m.home_goals) AS avg_hg\n    FROM matches m\n    JOIN teams t ON m.home_team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT team_name, ROUND(avg_hg::numeric, 2) AS avg_home_goals\nFROM avg_goals\nWHERE avg_hg = (SELECT MAX(avg_hg) FROM avg_goals);'}) -> 'team_name | avg_home_goals\nLiverpool | 2.57'
+
+[vòng 3] TRẢ LỜI: Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình **2.57** bàn/trận.
+-> ĐÚNG
+
+
+#  | Đúng | Vòng TB | API TB | Token TB | Nhãn
+21 | 3/3  | 2.0     | 2.0    | 2499     | khó,window-function,ngày-tháng
+22 | 3/3  | 3.0     | 3.0    | 3171     | khó,bẫy-distinct
+23 | 3/3  | 2.0     | 2.0    | 2288     | khó,having,nhiều-đáp-án
+24 | 3/3  | 2.0     | 2.0    | 1788     | trung-bình
+25 | 3/3  | 3.0     | 3.0    | 3679     | khó,sân-nhà-khách,đối-đầu
+26 | 3/3  | 2.0     | 2.0    | 2406     | khó,sân-nhà-khách,xếp-hạng
+27 | 3/3  | 2.0     | 2.0    | 2412     | khó,sân-nhà-khách,ngày-tháng
+28 | 3/3  | 2.0     | 2.0    | 2067     | khó,bẫy-distinct,tỉ-lệ
+29 | 3/3  | 2.0     | 2.0    | 2317     | khó,case-when
+30 | 3/3  | 2.3     | 2.3    | 2505     | trung-bình
+
+TỔNG: {'accuracy': 100.0, 'stopped_by_daily_quota': False, 'runs': 30, 'avg_steps': 2.23, 'avg_api_calls': 2.23, 'avg_tokens': 2513, 'errors': 0}
+Đã lưu results\stage3\20261127-153736-hard-baseline\summary.json

@@ -1,0 +1,65 @@
+{
+  "id": 22,
+  "rep": 1,
+  "tags": [
+    "khó",
+    "bẫy-distinct"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva** với **9 trận**.",
+  "steps": 3,
+  "tool_calls": 2,
+  "api_calls": 3,
+  "tokens": 3195,
+  "seconds": 2.1,
+  "error": null,
+  "question": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Cầu thủ nào ghi bàn trong nhiều trận đấu khác nhau nhất, ghi bàn trong bao nhiêu trận?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\n  SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\n  FROM goals g\n  JOIN players p ON g.player_id = p.player_id\n  GROUP BY p.player_id, p.name\n  ORDER BY match_count DESC\n  LIMIT 5;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | match_count\nBen Silva | 9\nMo Salah | 8\nKai Silva | 8\nKai Silva | 8\nJoao Watkins | 7"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\n  WITH match_counts AS (\n    SELECT p.name, COUNT(DISTINCT g.match_id) AS match_count\n    FROM goals g\n    JOIN players p ON g.player_id = p.player_id\n    GROUP BY p.player_id, p.name\n  )\n  SELECT name, match_count\n  FROM match_counts\n  WHERE match_count = (SELECT MAX(match_count) FROM match_counts);\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "name | match_count\nBen Silva | 9"
+    },
+    {
+      "role": "assistant",
+      "content": "Cầu thủ ghi bàn trong nhiều trận đấu khác nhau nhất là **Ben Silva** với **9 trận**.",
+      "tool_calls": []
+    }
+  ]
+}

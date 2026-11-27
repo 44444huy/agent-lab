@@ -1,0 +1,64 @@
+{
+  "id": 30,
+  "rep": 3,
+  "tags": [
+    "trung-bình"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình **2.57** bàn/trận.",
+  "steps": 3,
+  "tool_calls": 2,
+  "api_calls": 3,
+  "tokens": 3288,
+  "seconds": 2.1,
+  "error": null,
+  "question": "Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT t.name AS team_name, ROUND(AVG(m.home_goals)::numeric, 2) AS avg_home_goals\nFROM matches m\nJOIN teams t ON m.home_team_id = t.team_id\nGROUP BY t.team_id, t.name\nORDER BY avg_home_goals DESC\nLIMIT 5"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "team_name | avg_home_goals\nLiverpool | 2.57\nBrighton | 2.00\nChelsea | 1.86\nMan City | 1.86\nTottenham | 1.71"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "WITH avg_goals AS (\n    SELECT t.name AS team_name, AVG(m.home_goals) AS avg_hg\n    FROM matches m\n    JOIN teams t ON m.home_team_id = t.team_id\n    GROUP BY t.team_id, t.name\n)\nSELECT team_name, ROUND(avg_hg::numeric, 2) AS avg_home_goals\nFROM avg_goals\nWHERE avg_hg = (SELECT MAX(avg_hg) FROM avg_goals);"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "team_name | avg_home_goals\nLiverpool | 2.57"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình **2.57** bàn/trận.",
+      "tool_calls": []
+    }
+  ]
+}

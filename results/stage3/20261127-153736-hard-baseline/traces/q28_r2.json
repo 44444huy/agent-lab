@@ -1,0 +1,48 @@
+{
+  "id": 28,
+  "rep": 2,
+  "tags": [
+    "khó",
+    "bẫy-distinct",
+    "tỉ-lệ"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Có **39.29%** số trận đấu (22 trên tổng số 56 trận) có ít nhất một bàn thắng được ghi sau phút 80.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2089,
+  "seconds": 1.7,
+  "error": null,
+  "question": "Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Bao nhiêu phần trăm số trận có ít nhất một bàn thắng được ghi sau phút 80?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nWITH total_matches AS (\n    SELECT COUNT(*) AS cnt FROM matches\n),\nmatches_with_late_goal AS (\n    SELECT COUNT(DISTINCT m.match_id) AS cnt\n    FROM matches m\n    JOIN goals g ON m.match_id = g.match_id\n    WHERE g.minute > 80\n)\nSELECT \n    l.cnt AS late_matches,\n    t.cnt AS total_matches,\n    ROUND(100.0 * l.cnt / t.cnt, 2) AS percentage\nFROM total_matches t, matches_with_late_goal l;\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "late_matches | total_matches | percentage\n22 | 56 | 39.29"
+    },
+    {
+      "role": "assistant",
+      "content": "Có **39.29%** số trận đấu (22 trên tổng số 56 trận) có ít nhất một bàn thắng được ghi sau phút 80.",
+      "tool_calls": []
+    }
+  ]
+}

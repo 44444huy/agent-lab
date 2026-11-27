@@ -1,0 +1,47 @@
+{
+  "id": 32,
+  "rep": 1,
+  "tags": [
+    "bẩn",
+    "trận-hoãn"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Mùa giải đến nay đã đá **56** trận (tính các trận có trạng thái `played`).",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 1986,
+  "seconds": 1.4,
+  "error": null,
+  "question": "Mùa giải đến nay đã đá bao nhiêu trận?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Mùa giải đến nay đã đá bao nhiêu trận?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "SELECT COUNT(*) FROM matches WHERE status = 'played';"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "count\n56"
+    },
+    {
+      "role": "assistant",
+      "content": "Mùa giải đến nay đã đá **56** trận (tính các trận có trạng thái `played`).",
+      "tool_calls": []
+    }
+  ]
+}

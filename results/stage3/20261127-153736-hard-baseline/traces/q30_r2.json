@@ -1,0 +1,46 @@
+{
+  "id": 30,
+  "rep": 2,
+  "tags": [
+    "trung-bình"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình **2.57** bàn/trận.",
+  "steps": 2,
+  "tool_calls": 1,
+  "api_calls": 2,
+  "tokens": 2130,
+  "seconds": 1.8,
+  "error": null,
+  "question": "Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Đội nào có số bàn thắng trung bình mỗi trận sân nhà cao nhất, trung bình bao nhiêu?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "WITH team_home_goals AS (\n    SELECT t.name AS team_name, AVG(m.home_goals) AS avg_home_goals, COUNT(m.match_id) AS home_matches\n    FROM teams t\n    JOIN matches m ON t.team_id = m.home_team_id\n    GROUP BY t.team_id, t.name\n),\nranked AS (\n    SELECT team_name, avg_home_goals,\n           RANK() OVER (ORDER BY avg_home_goals DESC) as rnk\n    FROM team_home_goals\n)\nSELECT team_name, ROUND(avg_home_goals::numeric, 2) AS avg_home_goals\nFROM ranked\nWHERE rnk = 1;"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "team_name | avg_home_goals\nLiverpool | 2.57"
+    },
+    {
+      "role": "assistant",
+      "content": "Đội có số bàn thắng trung bình mỗi trận sân nhà cao nhất là **Liverpool** với trung bình **2.57** bàn/trận.",
+      "tool_calls": []
+    }
+  ]
+}

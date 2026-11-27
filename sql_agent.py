@@ -25,18 +25,28 @@ TIE_HINT = (
 )
 
 
+# Câu dặn kiểm tra chất lượng dữ liệu. THÍ NGHIỆM (2026-11-27), tắt mặc định.
+# Cố ý viết CHUNG CHUNG, không nhắc tên đội/cầu thủ nào trong bộ câu hỏi (tránh "học tủ").
+DQ_HINT = (
+    " Dữ liệu có thể bẩn. Trước khi trả lời, kiểm tra nhanh: một thực thể có thể bị lưu dưới nhiều tên/id "
+    "(xem toàn bộ bảng danh mục liên quan), và có thể có dòng bị nạp trùng (đối chiếu số dòng với tổng ở bảng khác). "
+    "Nếu phát hiện, loại bỏ trùng lặp rồi mới tính."
+)
+
 _SCHEMA_CACHE = None  # schema cố định -> chỉ đọc database một lần
 
 
 # schema_in_system BẬT MẶC ĐỊNH từ 2026-11-27 (eval giai đoạn 3: vẫn 100%, vòng −53%, token −17%).
 # Chỉ hợp với database nhỏ: hàng trăm bảng thì không nhét hết vào SYSTEM được.
-def run_sql_agent(question, no_describe=False, tie_hint=True, schema_in_system=True):
+def run_sql_agent(question, no_describe=False, tie_hint=True, schema_in_system=True, dq_hint=False):
     global _SCHEMA_CACHE
     specs = sql_tools.TOOL_SPECS
     if no_describe:
         # Chỉ giấu MÔ TẢ tool khỏi LLM -> LLM không biết describe_table tồn tại.
         specs = [t for t in specs if t["name"] != "describe_table"]
     system = SYSTEM + TIE_HINT if tie_hint else SYSTEM
+    if dq_hint:
+        system += DQ_HINT
     if schema_in_system:
         # Đưa sẵn cấu trúc mọi bảng vào SYSTEM. Tool vẫn giữ nguyên (agent vẫn gọi được nếu cần).
         _SCHEMA_CACHE = _SCHEMA_CACHE or sql_tools.schema_overview()

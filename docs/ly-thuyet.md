@@ -134,3 +134,14 @@ Bỏ `describe_table` → agent tự dùng `run_sql` đọc `information_schema.
 - **Ceiling effect**: 100% đúng = thước đo không còn phân biệt được cấu hình tốt/kém về độ chính xác → cần câu khó hơn.
 - **Ít vòng hơn ≠ rẻ hơn**: schema trong SYSTEM giảm 52% số lần gọi nhưng mỗi lần gọi đắt hơn 81% → token chỉ giảm ~13% (dữ liệu dở dang). Phải đo token.
 - **Chi phí eval là thật**: 20 câu × 3 lần ≈ 275 request ≈ hơn nửa hạn mức ngày.
+
+## 7. Dữ liệu bẩn: agent thấy gì, bỏ sót gì (bộ v3)
+
+| Loại bẫy | Ví dụ | Agent (flash-lite) |
+|---|---|---|
+| Thấy được trong **schema** (tên cột tự nói ý nghĩa) | `status = 'postponed'`, `own_goal` | né 100% |
+| Chỉ thấy khi nhìn **dữ liệu** | một đội hai id; dòng nạp trùng | dính 100%, sai giống hệt nhau mỗi lần |
+
+- Agent có một con số là tin ngay (1 câu SQL → trả lời). Không tìm thấy gì thì mới nghi ngờ và đi tra (câu kiến tạo).
+- **Dặn ≠ làm**: lời dặn chung "dữ liệu có thể bẩn, hãy kiểm tra" → 0 tác dụng. Lời dặn sửa *cách viết một câu* (TIE_HINT: đừng `LIMIT 1`) thì có tác dụng; lời dặn đòi *thêm một bước* thì bị bỏ qua.
+- Hệ quả thiết kế: kiểm tra chất lượng dữ liệu (đếm trùng, đối chiếu tổng giữa hai bảng) giao cho **code**, đưa kết quả vào context — đúng kiểu ROUTING trong mục tiêu giai đoạn 5–6.

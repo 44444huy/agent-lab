@@ -1,0 +1,66 @@
+{
+  "id": 25,
+  "rep": 3,
+  "tags": [
+    "khó",
+    "sân-nhà-khách",
+    "đối-đầu"
+  ],
+  "ok": true,
+  "problems": [],
+  "answer": "Trong hai lượt đối đầu giữa Liverpool và Chelsea:\n- **Liverpool** ghi được: **3 bàn**\n- **Chelsea** ghi được: **5 bàn**\n\nChi tiết các trận đấu:\n1. Chelsea 2 - 1 Liverpool (ngày 10/09/2026)\n2. Liverpool 2 - 3 Chelsea (ngày 12/09/2026)",
+  "steps": 3,
+  "tool_calls": 2,
+  "api_calls": 3,
+  "tokens": 3714,
+  "seconds": 2.7,
+  "error": null,
+  "question": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?",
+  "messages": [
+    {
+      "role": "user",
+      "content": "Trong hai lượt đối đầu giữa Liverpool và Chelsea, tổng tỉ số là bao nhiêu (Liverpool ghi mấy, Chelsea ghi mấy)?"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT \n    m.match_id,\n    m.match_date,\n    ht.name AS home_team,\n    m.home_goals,\n    at.name AS away_team,\n    m.away_goals\nFROM matches m\nJOIN teams ht ON m.home_team_id = ht.team_id\nJOIN teams at ON m.away_team_id = at.team_id\nWHERE (ht.name = 'Liverpool' AND at.name = 'Chelsea')\n   OR (ht.name = 'Chelsea' AND at.name = 'Liverpool');\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "match_id | match_date | home_team | home_goals | away_team | away_goals\n24 | 2026-09-10 | Chelsea | 2 | Liverpool | 1\n26 | 2026-09-12 | Liverpool | 2 | Chelsea | 3"
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "name": "run_sql",
+          "args": {
+            "query": "\nSELECT \n    SUM(CASE WHEN ht.name = 'Liverpool' THEN m.home_goals ELSE 0 END) +\n    SUM(CASE WHEN at.name = 'Liverpool' THEN m.away_goals ELSE 0 END) AS liverpool_goals,\n    \n    SUM(CASE WHEN ht.name = 'Chelsea' THEN m.home_goals ELSE 0 END) +\n    SUM(CASE WHEN at.name = 'Chelsea' THEN m.away_goals ELSE 0 END) AS chelsea_goals\nFROM matches m\nJOIN teams ht ON m.home_team_id = ht.team_id\nJOIN teams at ON m.away_team_id = at.team_id\nWHERE (ht.name = 'Liverpool' AND at.name = 'Chelsea')\n   OR (ht.name = 'Chelsea' AND at.name = 'Liverpool');\n"
+          },
+          "signature": "<signature 151 bytes>"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "name": "run_sql",
+      "content": "liverpool_goals | chelsea_goals\n3 | 5"
+    },
+    {
+      "role": "assistant",
+      "content": "Trong hai lượt đối đầu giữa Liverpool và Chelsea:\n- **Liverpool** ghi được: **3 bàn**\n- **Chelsea** ghi được: **5 bàn**\n\nChi tiết các trận đấu:\n1. Chelsea 2 - 1 Liverpool (ngày 10/09/2026)\n2. Liverpool 2 - 3 Chelsea (ngày 12/09/2026)",
+      "tool_calls": []
+    }
+  ]
+}
