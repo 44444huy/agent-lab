@@ -13,13 +13,13 @@ SYSTEM = (
 )
 
 
-def run_agent(question, tool_specs=TOOL_SPECS, run=run_tool, system=SYSTEM):
+def run_agent(question, tool_specs=TOOL_SPECS, run=run_tool, system=SYSTEM, max_steps=MAX_STEPS):
     """Trả về {"answer": chữ hoặc None, "steps": số vòng, "tool_calls": tổng số lần gọi tool}.
-    Mặc định dùng tool của giai đoạn 1; sql_agent.py truyền vào bộ tool SQL."""
+    Mặc định dùng tool của giai đoạn 1; sql_agent.py truyền vào bộ tool SQL; engineer.py cho nhiều vòng hơn."""
     messages = [{"role": "user", "content": question}]
     n_tools = 0
 
-    for step in range(1, MAX_STEPS + 1):
+    for step in range(1, max_steps + 1):
         reply = call_llm(messages, tools=tool_specs, system=system)
         messages.append(reply)
 
@@ -35,8 +35,8 @@ def run_agent(question, tool_specs=TOOL_SPECS, run=run_tool, system=SYSTEM):
             print(f"[vòng {step}] {call['name']}({call['args']}) -> {result[:150]!r}")
             messages.append({"role": "tool", "name": call["name"], "content": result})
 
-    print(f"\n[dừng] quá {MAX_STEPS} vòng mà chưa có câu trả lời")
-    return {"answer": None, "steps": MAX_STEPS, "tool_calls": n_tools, "messages": messages}
+    print(f"\n[dừng] quá {max_steps} vòng mà chưa có câu trả lời")
+    return {"answer": None, "steps": max_steps, "tool_calls": n_tools, "messages": messages}
 
 
 if __name__ == "__main__":

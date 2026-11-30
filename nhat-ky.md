@@ -322,3 +322,34 @@ Token giảm nhiều nhất ở câu nhiều vòng (câu 9: 4827 → 2995, −38
 - Lời dặn trong prompt KHÔNG đảm bảo hành vi. Dặn ≠ làm. Phải đo, và ở đây đo ra là 0.
 - So với TIE_HINT (có tác dụng): TIE_HINT sửa CÁCH VIẾT một câu SQL (đừng LIMIT 1) — model chỉ cần viết khác đi. DQ_HINT đòi THÊM BƯỚC — khó hơn nhiều.
 - Hướng thiết kế cho giai đoạn 5–6: kiểm tra chất lượng dữ liệu nên do CODE làm (poka-yoke), đưa kết quả kiểm tra vào context, thay vì hy vọng LLM tự nhớ đi kiểm tra.
+
+## 2026-11-30 — Giai đoạn 4, lần chạy Engineer đầu tiên (team_games)
+
+**Làm gì**: `python engineer.py` với yêu cầu tạo view `team_games` (mỗi trận 2 dòng; cột match_id, match_date, team_id, opponent_id, is_home, gf, ga, result). Engineer = `run_agent` + `sandbox_tools` + SYSTEM (quy ước, quy trình 5 bước, schema), MAX_STEPS = 20. Code tự chạy lại test sau cùng, không tin lời agent.
+
+**Kết quả**: xong trong 7 vòng (7 request, 11968 token). Đi đúng quy trình: list_files → xem 5 dòng `matches` → viết transform → viết 2 test → run_tests → trả lời. Transform ĐÚNG (UNION ALL, đảo gf/ga, CASE cho result). Code tự kiểm lại: mọi test xanh. Trace + diff: `results/stage4/20261130-103328-engineer/`.
+
+**Nhưng**: SYSTEM dặn "viết test cho TỪNG điều kiện trong yêu cầu". Yêu cầu có ~6 điều kiện (2 dòng/trận, gf, ga, opponent_id, is_home, result); agent chỉ viết 2 test (2 dòng/trận, gf). Không có test nào cho `ga`, `result`, `opponent_id`, `is_home`.
+- Dặn ≠ làm, lần thứ hai (sau DQ_HINT). Agent làm "vừa đủ để xanh" rồi dừng.
+- "Tất cả xanh" chỉ có nghĩa là "xanh với test agent tự chọn". Nếu transform sai `result`, không test nào bắt được.
+- Đây chính là lý do kiến trúc có Reviewer (soát xem test có phủ đủ yêu cầu không) và test ẩn (người viết, chấm thật).
+
+**Token**: ~1700/request — gấp ~1.7 lần agent SQL, vì SYSTEM dài (quy ước + schema) và nội dung file nằm trong messages.
+
+## 2026-11-30 — Reviewer (file 4): soát diff thật và diff cài lỗi, mỗi bản 3 lần
+
+**Làm gì**: `reviewer.py` = MỘT lần `call_llm`, không tool, trả JSON `{verdict, comments}`. Hai chốt code: test đỏ → "changes" không hỏi LLM; JSON hỏng → "changes". Thí nghiệm trên diff của lần chạy Engineer team_games:
+- Bản thật: logic đúng, chỉ có 2 test.
+- Bản cài lỗi: đổi nhánh đội khách thành `WHEN home_goals > away_goals THEN 'W'` (đội khách "thắng" khi đội nhà thắng). Hai test của Engineer KHÔNG bắt được lỗi này (vẫn xanh).
+
+**Kết quả** (6 request):
+| Bản | Verdict | Bắt được gì |
+|---|---|---|
+| Thật | changes 3/3 | 3/3 chỉ ra thiếu test `result`, `ga`; 2/3 nhắc `opponent_id`; 0/3 nhắc `is_home` |
+| Cài lỗi | changes 3/3 | **2/3 chỉ ra đúng dòng sai** và cách sửa; 1/3 chỉ đòi thêm test (không thấy lỗi) |
+
+**Vì sao / bài học**
+- Reviewer làm được đúng việc Engineer bỏ qua: so yêu cầu với test, liệt kê điều kiện chưa có test. Việc "kiểm tra phủ đủ" giao cho MỘT lần gọi riêng, chỉ làm đúng một việc → làm tốt hơn lời dặn chung trong SYSTEM của Engineer.
+- Bắt lỗi logic thì không ổn định (2/3). Lần bỏ sót vẫn ra "changes" (vì thiếu test result) → nếu Engineer thêm test result thì chính test đó sẽ bắt lỗi. Hai lớp (Reviewer đọc + test chạy thật) che cho nhau.
+- Reviewer không bao giờ "approve" trong 6 lần — chưa biết nó có biết duyệt hay không. Phải xem ở file 5 (vòng Engineer ⇄ Reviewer, tối đa 3 vòng).
+- Lần 3 bản cài lỗi giải thích lòng vòng (nói sai về nhánh ELSE) nhưng đề xuất sửa đúng. Comment của LLM cần được đọc như gợi ý, không phải sự thật.

@@ -1,0 +1,49 @@
+--- /dev/null
++++ b/tests/team_games_dung_ban_thang.sql
+@@ -0,0 +1,4 @@
++SELECT *
++FROM sandbox.team_games
++WHERE (is_home = TRUE AND gf <> (SELECT home_goals FROM matches WHERE matches.match_id = team_games.match_id))
++   OR (is_home = FALSE AND gf <> (SELECT away_goals FROM matches WHERE matches.match_id = team_games.match_id));
+--- /dev/null
++++ b/tests/team_games_hai_dong_moi_tran.sql
+@@ -0,0 +1,7 @@
++SELECT *
++FROM (
++    SELECT match_id, COUNT(*) as cnt
++    FROM sandbox.team_games
++    GROUP BY match_id
++) t
++WHERE cnt <> 2;
+--- /dev/null
++++ b/transforms/team_games.sql
+@@ -0,0 +1,29 @@
++SELECT
++    match_id,
++    match_date,
++    home_team_id AS team_id,
++    away_team_id AS opponent_id,
++    TRUE AS is_home,
++    home_goals AS gf,
++    away_goals AS ga,
++    CASE 
++        WHEN home_goals > away_goals THEN 'W'
++        WHEN home_goals = away_goals THEN 'D'
++        ELSE 'L'
++    END AS result
++FROM matches
++UNION ALL
++SELECT
++    match_id,
++    match_date,
++    away_team_id AS team_id,
++    home_team_id AS opponent_id,
++    FALSE AS is_home,
++    away_goals AS gf,
++    home_goals AS ga,
++    CASE 
++        WHEN away_goals > home_goals THEN 'W'
++        WHEN away_goals = home_goals THEN 'D'
++        ELSE 'L'
++    END AS result
++FROM matches;
