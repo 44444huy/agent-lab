@@ -42,19 +42,22 @@ SYSTEM = (
 _SCHEMA = None
 
 
-def run_engineer(request, max_steps=MAX_STEPS):
+def run_engineer(request, max_steps=MAX_STEPS, reset=True):
+    """reset=False: GIỮ file trong sandbox_work/ từ lượt trước (pipeline4 dùng khi Engineer sửa theo Reviewer)."""
     global _SCHEMA
     _SCHEMA = _SCHEMA or sql_tools.schema_overview()   # cấu trúc 4 bảng (bài học giai đoạn 3: bớt vòng xem schema)
     system = SYSTEM + "\nCấu trúc database (schema public):\n" + _SCHEMA
 
-    sandbox_tools.new_workspace()                        # CODE: sandbox sạch
-    llm.reset_usage()
+    if reset:
+        sandbox_tools.new_workspace()                    # CODE: sandbox sạch
+    before = dict(llm.USAGE)                             # đếm request/token của RIÊNG lượt này
     r = run_agent(request, tool_specs=sandbox_tools.TOOL_SPECS, run=sandbox_tools.run_tool,
                   system=system, max_steps=max_steps)
     r["report"] = sandbox_tools.run_tests_report()     # CODE: tự kiểm lại, không tin lời agent
     r["all_green"] = bool(r["report"]) and all(x["status"] in ("OK", "ĐẠT") for x in r["report"])
     r["diff"] = sandbox_tools.make_diff()               # CODE: diff ra ngoài
-    r["api_calls"], r["tokens"] = llm.USAGE["calls"], llm.USAGE["total_tokens"]
+    r["api_calls"] = llm.USAGE["calls"] - before["calls"]
+    r["tokens"] = llm.USAGE["total_tokens"] - before["total_tokens"]
     return r
 
 

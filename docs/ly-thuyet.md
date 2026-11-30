@@ -162,3 +162,5 @@ Bỏ `describe_table` → agent tự dùng `run_sql` đọc `information_schema.
 - LLM thấy gì về test: kết quả `run_tests` chỉ có tên + trạng thái + vài dòng lỗi. Nội dung test LLM biết qua `messages` (lời gọi `write_file` của chính nó, kèm `content`) hoặc tự `read_file`. → Đặt tên test tự giải thích.
 - **Kết quả test ẩn KHÔNG BAO GIỜ vào `messages`** (chỉ vào file kết quả eval). Đưa cho Engineer = lộ đề → test hết ẩn.
 - Một dữ liệu, hai cách trình bày: `run_tests_report()` trả list dict cho CODE; `run_tests()` đổi sang chữ cho LLM (tool luôn trả chuỗi).
+- **Mutation testing**: muốn biết bộ test có tốt không → cố ý cài lỗi vào code rồi chạy test; test tốt phải chuyển đỏ. "Test xanh" chỉ chứng minh code qua được test, không chứng minh test bắt được lỗi.
+- **Evaluator-optimizer trong repo**: Engineer (agent, optimizer) ⇄ Reviewer (1 lần gọi, evaluator), code đứng giữa chạy test + diff, tối đa 3 vòng. Lượt sửa: giữ file, đưa đề gốc + comments (không nối hội thoại cũ) — trạng thái nằm trong file, không trong trí nhớ agent.

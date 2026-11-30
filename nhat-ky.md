@@ -353,3 +353,29 @@ Token giảm nhiều nhất ở câu nhiều vòng (câu 9: 4827 → 2995, −38
 - Bắt lỗi logic thì không ổn định (2/3). Lần bỏ sót vẫn ra "changes" (vì thiếu test result) → nếu Engineer thêm test result thì chính test đó sẽ bắt lỗi. Hai lớp (Reviewer đọc + test chạy thật) che cho nhau.
 - Reviewer không bao giờ "approve" trong 6 lần — chưa biết nó có biết duyệt hay không. Phải xem ở file 5 (vòng Engineer ⇄ Reviewer, tối đa 3 vòng).
 - Lần 3 bản cài lỗi giải thích lòng vòng (nói sai về nhánh ELSE) nhưng đề xuất sửa đúng. Comment của LLM cần được đọc như gợi ý, không phải sự thật.
+
+## 2026-11-30 — Pipeline Engineer ⇄ Reviewer (file 5), lần chạy đầu: APPROVED sau 2 vòng
+
+**Làm gì**: `python pipeline4.py` (yêu cầu team_games). Vòng 1: sandbox sạch. Vòng sau: GIỮ file, Engineer nhận "đề gốc + comments của Reviewer" (cách B: không nối hội thoại cũ). Reviewer luôn so với ĐỀ GỐC. Tối đa 3 vòng.
+
+**Kết quả**: APPROVED sau 2 vòng, 18 request, 29012 token. Kết quả: `results/stage4/20261130-111925-pipeline/`.
+| Vòng | Engineer | Test | Reviewer |
+|---|---|---|---|
+| 1 | 7 bước | 3 (2 dòng/trận, gf, ...) — xanh | changes: thiếu test result; thiếu test opponent_id, ga |
+| 2 | 9 bước (đọc lại file, thêm 2 test) | 5 — xanh | **approve** |
+
+- Câu hỏi từ file 4 "Reviewer có biết approve không?" → CÓ, khi comment đã được xử lý.
+- Vòng 2 Engineer tự đọc lại file (list_files, read_file ×3) trước khi sửa → cách B hoạt động; tốn 2–3 bước đọc lại (list_files gọi 2 lần, thừa 1).
+
+**Kiểm chứng bằng cài lỗi (mutation test, không gọi LLM)**: cài 3 lỗi vào transform cuối rồi chạy lại bộ test cuối:
+| Lỗi cài vào | Test bắt được |
+|---|---|
+| đội khách W khi đội nhà thắng (lỗi Reviewer file 4 bắt 2/3) | team_games_result_logic |
+| đội khách ga lấy nhầm away_goals | team_games_opponent_ga |
+| đội khách is_home = TRUE | 3 test |
+3/3 lỗi bị bắt. Bộ test vòng 1 (chỉ 2 dòng/trận + gf) sẽ để lọt cả 3.
+
+**Bài học**
+- Evaluator-optimizer có giá trị thật: Engineer một mình "xanh nhưng hở"; có Reviewer thì bộ test đủ chặt để bắt lỗi thật.
+- Kiểm chứng test bằng cách CÀI LỖI rồi xem test có đỏ không (mutation testing) — "xanh" chưa đủ, phải chứng minh test bắt được lỗi.
+- Vẫn chưa phải eval: mới 1 yêu cầu, 1 lần chạy, và mutation do mình chọn. Tiêu chí giai đoạn 4 cần 3–5 yêu cầu + test ẩn.
