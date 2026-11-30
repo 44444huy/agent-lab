@@ -94,7 +94,9 @@ Bài học giai đoạn 3 ủng hộ thiết kế này: agent không tự kiểm
   - ENGINEER = `run_agent` với tool list_files/read_file/write_file (chỉ `transforms/`, `tests/` trong sandbox), run_sql (chỉ đọc), run_tests. Transform = file SQL một câu SELECT (code bọc thành VIEW). Test = file SQL, đạt khi trả 0 dòng (kiểu dbt).
   - CODE tạo diff + kết quả test → REVIEWER = MỘT lần `call_llm` trả JSON `{"verdict": "approve"|"changes", "comments": [...]}`. Tối đa 3 vòng Engineer ⇄ Reviewer.
   - Đầu ra: file diff để người duyệt. Chấm bằng test ẩn chạy trên view cuối cùng.
-- Thứ tự file: `db/setup_sandbox.py` → `sandbox_tools.py` → `engineer.py` → `reviewer.py` → `pipeline4.py` → bộ yêu cầu + test ẩn → eval.
+- File 1 XONG (2026-11-29): `db/setup_sandbox.py` tạo role `agent_sb` (mật khẩu test `PG_SB_PASSWORD` trong `.env`) + schema `sandbox` (chủ = admin), `reset_sandbox()`; 13/13 phép thử vượt rào đúng kỳ vọng. Phát hiện: `statement_timeout` tắt được bằng `SET` → `sandbox_tools.py` phải có timeout phía Python.
+- File 2 XONG (2026-11-30): `sandbox_tools.py`. Bản gốc `pipeline/` (transforms/, tests/; có sẵn ví dụ `dim_teams`), bản sao `sandbox_work/` (gitignore). Code gọi: `new_workspace()`, `run_tests_report(tests_dir)` (tests_dir để chạy test ẩn), `make_diff()`. Tool agent: list_files, read_file, write_file (chỉ transforms/ tests/, tên `[a-z_][a-z0-9_]*.sql`, transform không có `;` giữa), run_sql (agent_sb), run_tests (dựng lại view từ file → file là sự thật). Timeout 10s phía Python (`conn.cancel_safe` qua `threading.Timer`). Demo `python sandbox_tools.py`: 5 phép vượt rào đều bị chặn, `pipeline/` không bị đụng.
+- Thứ tự file: `db/setup_sandbox.py` (xong) → `sandbox_tools.py` (xong) → `engineer.py` → `reviewer.py` → `pipeline4.py` → bộ yêu cầu + test ẩn → eval.
 - Yêu cầu đầu tiên dự kiến: view `team_games` (unpivot `matches` thành 2 dòng/trận, bỏ trận hoãn).
 
 ### Tài liệu

@@ -109,3 +109,51 @@ FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY
 - `stt_cung_loai`: thứ tự trận chỉ trong các trận cùng loại (thắng / không thắng).
 - `nhom = stt_tat_ca − stt_cung_loai`: thắng liên tục → cả hai cùng tăng 1 → hiệu không đổi; bị ngắt → `stt_tat_ca` tăng còn `stt_cung_loai` (loại thắng) đứng yên → hiệu nhảy → chuỗi mới có mã mới.
 - Sau đó `GROUP BY nhom` + `count(*)`. Liverpool: chuỗi dài nhất 6 trận (nhóm 5).
+
+## 7. Sandbox cho Engineer (giai đoạn 4) — `db/setup_sandbox.py`
+
+Engineer phải GHI (tạo view thử transform) → `agent_ro` không đủ. Role mới `agent_sb`: **được ghi, nhưng chỉ ở một chỗ**.
+
+| Schema | `agent_sb` được làm | Cấp bằng |
+|---|---|---|
+| `public` (dữ liệu thật) | chỉ `SELECT` | `GRANT SELECT ON ALL TABLES` + `REVOKE CREATE ON SCHEMA public FROM PUBLIC` |
+| `sandbox` (chỗ nháp) | tạo view/bảng bên trong, xoá đồ của chính mình | `GRANT USAGE, CREATE ON SCHEMA sandbox`; **chủ schema là admin** |
+
+- Chủ schema là admin (không phải agent_sb) → agent xoá được đồ nó tạo, nhưng KHÔNG xoá được cả schema.
+- `reset_sandbox()`: `DROP SCHEMA sandbox CASCADE` rồi tạo lại trống → mỗi lần chạy Engineer bắt đầu sạch.
+- Vượt rào qua view (`CREATE VIEW sandbox.x AS SELECT * FROM public.matches` rồi `UPDATE sandbox.x`) → bị chặn: ghi qua view vẫn cần quyền UPDATE trên bảng gốc, mà agent_sb không có. Quyền đi theo bảng thật, không theo đường vào.
+- **`statement_timeout` là rào mềm**: `SET statement_timeout = 0` trong chính câu SQL là tắt được (giống lớp 1 của agent_ro). Người dùng nào cũng tự đổi được setting loại này. → tool chạy SQL của Engineer phải có timeout phía PYTHON (huỷ từ ngoài), không trông vào Postgres.
+- Không chặn được agent tạo BẢNG (quyền CREATE không phân biệt view/bảng). Chấp nhận: bảng nằm trong sandbox, bị xoá ở lần reset.
+
+## 8. Bản chất phân quyền: role, đồ vật, quyền
+
+Phân quyền = lưu và tra các bộ ba **(ai, làm gì, với cái gì)** = (role, privilege, object).
+
+**Postgres lưu ở 2 chỗ**
+1. **Danh sách role + thuộc tính** (`pg_roles`): LOGIN, SUPERUSER, CREATEDB, CREATEROLE. Thuộc tính không gắn với đồ vật nào → lưu trên role, có hiệu lực toàn server. Không ghi = không có (`CREATE ROLE x LOGIN` = `LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE`).
+2. **Trên mỗi đồ vật: chủ + ACL** (danh sách "ai được làm gì với tôi"). Sau `setup_sandbox.py`:
+
+| Đồ vật | Chủ | ACL |
+|---|---|---|
+| database `epl` | admin | agent_ro, agent_sb: CONNECT |
+| schema `public` | admin | agent_ro, agent_sb: USAGE |
+| bảng `public.*` | admin | agent_ro, agent_sb: SELECT |
+| schema `sandbox` | admin | agent_sb: USAGE, CREATE |
+| `sandbox.thu` (agent tạo) | agent_sb | (trống) |
+
+- `GRANT`/`REVOKE` = thêm/bớt MỘT mục trong ACL của MỘT đồ vật. Không lan sang đồ vật khác. `GRANT ... ON ALL TABLES IN SCHEMA` chỉ áp cho bảng ĐANG có (bảng tạo sau cần `ALTER DEFAULT PRIVILEGES`).
+- Tạo đồ vật mới → người tạo là chủ, ACL trống.
+
+**Quyền theo loại đồ vật**: database: CONNECT · schema: USAGE (đi vào), CREATE (tạo bên trong) · bảng/view: SELECT, INSERT, UPDATE, DELETE. **Chỉ chủ** (không GRANT được): DROP, ALTER, GRANT tiếp cho người khác.
+
+**Thuật toán kiểm tra mỗi câu SQL**
+```
+① Kết nối: role tồn tại? LOGIN? đúng mật khẩu?        không → từ chối
+② SUPERUSER?                                          có → cho qua HẾT
+③ Với MỖI đồ vật câu SQL đụng tới:
+     là chủ → được | ACL có quyền cần → được | không → "permission denied" / "must be owner"
+   Việc không gắn đồ vật (CREATE ROLE...) → xét thuộc tính của role
+```
+- `permission denied` = không có trong ACL; `must be owner` = việc chỉ chủ làm được.
+- **View**: người đọc cần quyền trên schema + view; quyền trên BẢNG BÊN DƯỚI được kiểm tra theo **chủ view**. View = cửa sổ chủ nhà khoét: ai được đứng ở cửa sổ thì thấy những gì chủ nhà thấy. Vì vậy UPDATE qua view do agent_sb tạo vẫn bị chặn (chủ view = agent_sb không có UPDATE).
+- admin là SUPERUSER → qua ở bước ②, mọi kiểm tra sau bị bỏ qua. Đó là lý do agent KHÔNG BAO GIỜ dùng admin.

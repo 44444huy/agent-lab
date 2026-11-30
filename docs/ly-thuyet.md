@@ -145,3 +145,20 @@ Bỏ `describe_table` → agent tự dùng `run_sql` đọc `information_schema.
 - Agent có một con số là tin ngay (1 câu SQL → trả lời). Không tìm thấy gì thì mới nghi ngờ và đi tra (câu kiến tạo).
 - **Dặn ≠ làm**: lời dặn chung "dữ liệu có thể bẩn, hãy kiểm tra" → 0 tác dụng. Lời dặn sửa *cách viết một câu* (TIE_HINT: đừng `LIMIT 1`) thì có tác dụng; lời dặn đòi *thêm một bước* thì bị bỏ qua.
 - Hệ quả thiết kế: kiểm tra chất lượng dữ liệu (đếm trùng, đối chiếu tổng giữa hai bảng) giao cho **code**, đưa kết quả vào context — đúng kiểu ROUTING trong mục tiêu giai đoạn 5–6.
+
+## 8. Sandbox cho agent ghi (giai đoạn 4)
+
+- **Sandbox** = chỗ agent được ghi và chạy thoải mái, làm hỏng gì cũng chỉ hỏng trong đó; thứ duy nhất đi ra ngoài là **diff** cho người duyệt.
+- Repo dùng 2 lớp: thư mục `sandbox_work/` (bản sao của `pipeline/`) + schema Postgres `sandbox` (role `agent_sb`).
+- **File là sự thật, database là kết quả dựng lại**: `run_tests` xoá mọi view rồi dựng lại từ `transforms/*.sql`. Agent có tạo bừa view bằng `run_sql` cũng bị xoá ở lần test sau → trạng thái luôn khớp với diff.
+- Rào chắn đặt ở 3 tầng, mỗi tầng chặn một kiểu:
+  | Tầng | Chặn gì | Ví dụ |
+  |---|---|---|
+  | Code của tool (`_safe_path`, kiểm tên file, cấm `;`) | ghi ngoài sandbox, sai loại file, nhét lệnh thứ hai | `../agent.py`, `tests/x.py` |
+  | Quyền database (`agent_sb`) | sửa/xoá dữ liệu thật | `UPDATE public.matches` |
+  | Đồng hồ phía Python | câu chạy vô hạn, kể cả khi agent tự `SET statement_timeout = 0` | `pg_sleep(15)` → huỷ ở 10s |
+- Lỗi của tool viết như **lời hướng dẫn** (nói luật + ví dụ đúng) để LLM đọc rồi tự sửa — poka-yoke cho tool.
+- **Test kiểu dbt**: test là câu SELECT tìm dòng SAI; đạt khi trả 0 dòng. Test sai (đòi điều không đúng) cũng "trượt" → test cũng cần được kiểm tra. Vì vậy eval giai đoạn 4 dùng **test ẩn** do người viết.
+- LLM thấy gì về test: kết quả `run_tests` chỉ có tên + trạng thái + vài dòng lỗi. Nội dung test LLM biết qua `messages` (lời gọi `write_file` của chính nó, kèm `content`) hoặc tự `read_file`. → Đặt tên test tự giải thích.
+- **Kết quả test ẩn KHÔNG BAO GIỜ vào `messages`** (chỉ vào file kết quả eval). Đưa cho Engineer = lộ đề → test hết ẩn.
+- Một dữ liệu, hai cách trình bày: `run_tests_report()` trả list dict cho CODE; `run_tests()` đổi sang chữ cho LLM (tool luôn trả chuỗi).
