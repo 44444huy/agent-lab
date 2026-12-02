@@ -33,7 +33,7 @@ Bài "Building Effective Agents" của Anthropic:
 | 1. Vòng lặp từ đầu (tuần 1) | Agent ~100 dòng, không framework, 2–3 tool đơn giản (máy tính, đọc file, tìm kiếm) | Giải được 5 câu hỏi cần ≥2 lần gọi tool, không lặp vô hạn — ĐẠT 5/5 (2026-11-26) |
 | 2. Agent SQL chỉ-đọc (tuần 2) | Tự viết và chạy SQL trên bản sao dữ liệu, tài khoản chỉ đọc | Chạy được và tự sửa khi SQL lỗi — ĐẠT (2026-11-27): 10/10 với TIE_HINT, 2 lần tự sửa lỗi |
 | 3. Eval và quan sát (tuần 3) | 15–20 câu hỏi có đáp án, log mọi bước, đổi một biến mỗi lần | Có số liệu trước/sau và giải thích được — ĐẠT (2026-11-27): 2 cặp đầy đủ (schema-in-system: vòng −53%, token −17%; dq-hint trên dữ liệu bẩn: 0 tác dụng) |
-| 4. Đề xuất, kiểm chứng, duyệt (tuần 4) | Engineer viết transform + test trong sandbox, Reviewer soát, xuất diff. Eval bằng **test ẩn** (người viết, Engineer không thấy) | 3–5 yêu cầu transform chạy từ yêu cầu đến diff không cần can thiệp, và diff qua test ẩn ở phần lớn yêu cầu |
+| 4. Đề xuất, kiểm chứng, duyệt (tuần 4) | Engineer viết transform + test trong sandbox, Reviewer soát, xuất diff. Eval bằng **test ẩn** (người viết, Engineer không thấy) | 3–5 yêu cầu transform chạy từ yêu cầu đến diff không cần can thiệp, và diff qua test ẩn ở phần lớn yêu cầu — ĐẠT (2026-11-30): 4 yêu cầu × 2 lần, 8/8 tới diff, 7/8 qua hết test ẩn, 1 lần duyệt nhầm (standings: tự thêm luật phân định hạng) |
 | 5a. Chẩn đoán trên event giả (tuần 5) | Event schema-change giả (JSON mô phỏng message Debezium) + kịch bản dựng sẵn có đáp án; code tính schema diff, LLM phân loại phần mơ hồ | Phân loại đúng phần lớn kịch bản, có eval trước/sau |
 | 5b. Pipeline thật, chỉ-đọc (tuần 6) | Dựng Debezium → Kafka → Iceberg, nối bộ phân loại 5a vào event thật, agent viết báo cáo | Cùng kịch bản chạy trên pipeline thật cho kết quả như 5a |
 | 6. Đề xuất sửa, tự động có chọn lọc (tuần 7–8) | Agent mở PR/diff cho thay đổi an toàn (dùng lại Engineer/Reviewer giai đoạn 4) | Có ít nhất một loại thay đổi tin tưởng cho chạy tự động |
@@ -88,7 +88,9 @@ Bài học giai đoạn 3 ủng hộ thiết kế này: agent không tự kiểm
 - Còn để ngỏ (làm sau nếu cần): kiểm tra chất lượng dữ liệu bằng code đưa vào context (đo trên bộ v3); mức suy nghĩ của Gemini.
 - Điểm yếu đã biết: chấm theo chuỗi/số vẫn thô; mỗi cấu hình mới chạy 1 lần × 3 lặp.
 
-### Giai đoạn 4 — ĐANG LÀM (bắt đầu 2026-11-27)
+### Giai đoạn 4 — ĐẠT (2026-11-30)
+- Eval: `evals/stage4/` (requests.json; mỗi view: reference.sql, hidden_tests/, mutants/). `python eval4.py --validate` (test ẩn: đáp án xanh, mutant đỏ, không gọi LLM); `python eval4.py --label X [--repeat 2] [--only view]` → `results/stage4/eval/`. Baseline: 7/8 qua hết test ẩn, approved_but_wrong = 1 (standings lần 2: Engineer thêm `gd DESC, gf DESC` trái đề, test của nó mã hoá cùng cách hiểu sai, Reviewer không thấy), TB 1.75 vòng, 16.9 request, 31k token.
+- Còn để ngỏ: Reviewer yếu ở "logic có khớp đề không" (ứng viên thí nghiệm: bắt Reviewer đối chiếu từng điều kiện ↔ dòng SQL; hoặc cho Reviewer chạy SQL).
 - Kiến trúc đề xuất (evaluator-optimizer), chưa code:
   - CODE tạo sandbox: thư mục làm việc riêng + schema Postgres `sandbox`, role `agent_sb` chỉ được tạo trong `sandbox`, `public` chỉ đọc.
   - ENGINEER = `run_agent` với tool list_files/read_file/write_file (chỉ `transforms/`, `tests/` trong sandbox), run_sql (chỉ đọc), run_tests. Transform = file SQL một câu SELECT (code bọc thành VIEW). Test = file SQL, đạt khi trả 0 dòng (kiểu dbt).

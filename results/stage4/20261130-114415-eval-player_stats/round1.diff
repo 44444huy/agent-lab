@@ -1,0 +1,35 @@
+--- /dev/null
++++ b/tests/player_stats_completeness.sql
+@@ -0,0 +1,6 @@
++SELECT p.player_id
++FROM players p
++LEFT JOIN sandbox.player_stats ps ON p.player_id = ps.player_id
++WHERE ps.player_id IS NULL
++   OR ps.player_name <> p.name
++   OR ps.team_id <> p.team_id;
+--- /dev/null
++++ b/tests/player_stats_logic.sql
+@@ -0,0 +1,5 @@
++SELECT player_id
++FROM sandbox.player_stats
++WHERE goals < 0 OR matches_scored < 0
++   OR (goals = 0 AND matches_scored <> 0)
++   OR (goals <> 0 AND matches_scored = 0);
+--- /dev/null
++++ b/transforms/player_stats.sql
+@@ -0,0 +1,15 @@
++SELECT 
++    p.player_id,
++    p.name AS player_name,
++    p.team_id,
++    COALESCE(g.goals, 0) AS goals,
++    COALESCE(g.matches_scored, 0) AS matches_scored
++FROM players p
++LEFT JOIN (
++    SELECT 
++        player_id,
++        COUNT(*) AS goals,
++        COUNT(DISTINCT match_id) AS matches_scored
++    FROM goals
++    GROUP BY player_id
++) g ON p.player_id = g.player_id;

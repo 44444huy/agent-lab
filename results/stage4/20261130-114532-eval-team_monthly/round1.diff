@@ -1,0 +1,47 @@
+--- /dev/null
++++ b/tests/team_monthly_hop_le.sql
+@@ -0,0 +1,6 @@
++SELECT *
++FROM sandbox.team_monthly
++WHERE month <> date_trunc('month', month)::date
++   OR played <= 0
++   OR points < 0
++   OR points > played * 3;
+--- /dev/null
++++ b/tests/team_monthly_khong_trung.sql
+@@ -0,0 +1,4 @@
++SELECT team_id, month
++FROM sandbox.team_monthly
++GROUP BY team_id, month
++HAVING count(*) > 1;
+--- /dev/null
++++ b/transforms/team_monthly.sql
+@@ -0,0 +1,28 @@
++WITH team_matches AS (
++    SELECT 
++        home_team_id AS team_id,
++        match_date,
++        CASE 
++            WHEN home_goals > away_goals THEN 3
++            WHEN home_goals = away_goals THEN 1
++            ELSE 0
++        END AS points
++    FROM matches
++    UNION ALL
++    SELECT 
++        away_team_id AS team_id,
++        match_date,
++        CASE 
++            WHEN away_goals > home_goals THEN 3
++            WHEN away_goals = home_goals THEN 1
++            ELSE 0
++        END AS points
++    FROM matches
++)
++SELECT 
++    team_id,
++    date_trunc('month', match_date)::date AS month,
++    count(*) AS played,
++    sum(points) AS points
++FROM team_matches
++GROUP BY team_id, date_trunc('month', match_date)

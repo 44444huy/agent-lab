@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "view": "team_games",
+    "request": "Tạo view team_games từ bảng matches: mỗi trận thành 2 dòng, mỗi dòng nhìn từ góc một đội. Các cột: match_id, match_date, team_id, opponent_id, is_home (true nếu đội đó đá sân nhà), gf (số bàn đội đó ghi), ga (số bàn đội đó thủng lưới), result ('W' thắng, 'D' hoà, 'L' thua). Viết test cho view."
+  },
+  {
+    "id": 2,
+    "view": "standings",
+    "request": "Tạo view standings là bảng xếp hạng: mỗi đội một dòng. Các cột: team_id, team_name, played (số trận), won, drawn, lost, gf (bàn thắng), ga (bàn thua), gd (gf - ga), points (thắng 3, hoà 1, thua 0), rank (hạng theo points, cao nhất là 1). Các đội bằng điểm thì CÙNG hạng, hạng tiếp theo bị nhảy (kiểu 1, 2, 2, 4). Tính cả trận sân nhà lẫn sân khách. Viết test cho view."
+  },
+  {
+    "id": 3,
+    "view": "player_stats",
+    "request": "Tạo view player_stats: mỗi cầu thủ một dòng, kể cả cầu thủ chưa ghi bàn nào. Các cột: player_id, player_name, team_id, goals (tổng số bàn), matches_scored (số trận khác nhau mà cầu thủ có ghi bàn). Cầu thủ chưa ghi bàn thì goals = 0 và matches_scored = 0. Viết test cho view."
+  },
+  {
+    "id": 4,
+    "view": "team_monthly",
+    "request": "Tạo view team_monthly: mỗi đội, mỗi tháng có thi đấu là một dòng. Các cột: team_id, month (kiểu date, ngày đầu tháng, vd. 2026-09-01), played (số trận trong tháng, cả sân nhà lẫn sân khách), points (điểm trong tháng: thắng 3, hoà 1, thua 0). Viết test cho view."
+  }
+]

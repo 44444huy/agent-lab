@@ -1,0 +1,56 @@
+--- /dev/null
++++ b/tests/player_stats_goals_correct.sql
+@@ -0,0 +1,17 @@
++SELECT * 
++FROM (
++    SELECT 
++        p.player_id,
++        p.name AS player_name,
++        p.team_id,
++        COALESCE(g.goals, 0) AS expected_goals,
++        ps.goals AS actual_goals
++    FROM players p
++    LEFT JOIN (
++        SELECT player_id, COUNT(*) AS goals
++        FROM goals
++        GROUP BY player_id
++    ) g ON p.player_id = g.player_id
++    JOIN sandbox.player_stats ps ON p.player_id = ps.player_id
++) sub
++WHERE expected_goals <> actual_goals;
+--- /dev/null
++++ b/tests/player_stats_matches_scored_correct.sql
+@@ -0,0 +1,15 @@
++SELECT * 
++FROM (
++    SELECT 
++        p.player_id,
++        COALESCE(g.matches_scored, 0) AS expected_matches,
++        ps.matches_scored AS actual_matches
++    FROM players p
++    LEFT JOIN (
++        SELECT player_id, COUNT(DISTINCT match_id) AS matches_scored
++        FROM goals
++        GROUP BY player_id
++    ) g ON p.player_id = g.player_id
++    JOIN sandbox.player_stats ps ON p.player_id = ps.player_id
++) sub
++WHERE expected_matches <> actual_matches;
+--- /dev/null
++++ b/transforms/player_stats.sql
+@@ -0,0 +1,15 @@
++SELECT 
++    p.player_id,
++    p.name AS player_name,
++    p.team_id,
++    COALESCE(g.goals, 0) AS goals,
++    COALESCE(g.matches_scored, 0) AS matches_scored
++FROM players p
++LEFT JOIN (
++    SELECT 
++        player_id,
++        COUNT(*) AS goals,
++        COUNT(DISTINCT match_id) AS matches_scored
++    FROM goals
++    GROUP BY player_id
++) g ON p.player_id = g.player_id;

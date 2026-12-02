@@ -379,3 +379,28 @@ Token giảm nhiều nhất ở câu nhiều vòng (câu 9: 4827 → 2995, −38
 - Evaluator-optimizer có giá trị thật: Engineer một mình "xanh nhưng hở"; có Reviewer thì bộ test đủ chặt để bắt lỗi thật.
 - Kiểm chứng test bằng cách CÀI LỖI rồi xem test có đỏ không (mutation testing) — "xanh" chưa đủ, phải chứng minh test bắt được lỗi.
 - Vẫn chưa phải eval: mới 1 yêu cầu, 1 lần chạy, và mutation do mình chọn. Tiêu chí giai đoạn 4 cần 3–5 yêu cầu + test ẩn.
+
+## 2026-11-30 — Eval giai đoạn 4: 4 yêu cầu × 2 lần, chấm bằng test ẩn
+
+**Làm gì**: `evals/stage4/` — 4 yêu cầu (team_games, standings, player_stats, team_monthly), mỗi yêu cầu có transform chuẩn + 3 test ẩn (trong đó `*_khop_dap_an` so cả hai chiều bằng `EXCEPT ALL`) + 2–3 mutant. Kiểm tra test ẩn trước (`python eval4.py --validate`): đáp án 3/3 xanh ở cả 4 view, 9/9 mutant bị bắt. Rồi `python eval4.py --label baseline --repeat 2`.
+
+**Kết quả**: `results/stage4/eval/20261130-113813-baseline/`
+| View | Lần 1 | Lần 2 |
+|---|---|---|
+| team_games | approved 2 vòng, ẩn 3/3 | approved 1 vòng, ẩn 3/3 |
+| standings | approved 2 vòng, ẩn 3/3 | **approved 3 vòng, ẩn 1/3** |
+| player_stats | approved 2 vòng, ẩn 3/3 | approved 1 vòng, ẩn 3/3 |
+| team_monthly | approved 1 vòng, ẩn 3/3 | approved 2 vòng, ẩn 3/3 |
+8/8 chạy tới diff không can thiệp; 7/8 qua hết test ẩn; **approved_but_wrong = 1**. TB 1.75 vòng, 16.9 request, 31k token mỗi lần.
+
+**Vì sao lần sai (standings lần 2) — đọc trace**
+- Đề nói rõ: "bằng điểm thì CÙNG hạng (1, 2, 2, 4)". Engineer viết `RANK() OVER (ORDER BY points DESC, gd DESC, gf DESC)` — tự thêm luật phân định bằng hiệu số/bàn thắng như bóng đá thật. Kiến thức nền của model THẮNG lời đề.
+- Test của Engineer mã hoá đúng cách hiểu sai đó: "cùng hạng khi points, gd, gf đều bằng nhau" → test xanh. Code và test sai CÙNG MỘT KIỂU nên tự kiểm không bao giờ phát hiện.
+- Reviewer 3 vòng không thấy `gd DESC, gf DESC` mâu thuẫn với đề. Thay vào đó còn bắt bẻ một "lỗi" không có thật (`WHEN home_goals = away_goals THEN 0` — thừa nhưng đúng, vòng 2 gọi là "viết nhầm"). Comment nhiễu làm tốn vòng mà không bắt được lỗi thật.
+- Test ẩn bắt được: Aston Villa hạng 8 thay vì 7 (đồng điểm 13 với Newcastle).
+
+**Bài học**
+- Đúng thứ test ẩn sinh ra để bắt: lỗi mà cả người làm lẫn người soát cùng mù — hiểu sai đề một cách nhất quán.
+- Reviewer đọc diff thì tốt ở "thiếu test", kém ở "logic có khớp đề không" (2/3 ở file 4, 0/3 vòng ở đây).
+- Ứng viên thí nghiệm tiếp (một biến): Reviewer liệt kê từng điều kiện trong đề rồi chỉ ra dòng SQL thực hiện nó; hoặc cho Reviewer chạy SQL kiểm tra (thành agent) — phải đo, không đoán.
+- Giai đoạn 4 ĐẠT theo tiêu chí: 4 yêu cầu từ yêu cầu → diff không can thiệp; test ẩn đạt ở phần lớn (7/8). Mỗi cấu hình mới chạy 2 lần.

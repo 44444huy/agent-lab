@@ -1,0 +1,68 @@
+--- /dev/null
++++ b/tests/team_monthly_diem_va_ca_hai_san.sql
+@@ -0,0 +1,18 @@
++-- Test kiểm tra độ chính xác của logic tính điểm và tổng hợp cả sân nhà lẫn sân khách
++-- Lấy đội 3 trong tháng 2026-08-01 (có cả trận sân nhà và sân khách):
++-- Các trận của đội 3 trong 2026-08-01:
++-- 1. 2026-08-16: Away vs 7, tỉ số 1-1 -> Hoà (1 điểm)
++-- 2. 2026-08-18: Away vs 6, tỉ số 1-2 -> Thua (0 điểm)
++-- 3. 2026-08-19: Home vs 8, tỉ số 1-1 -> Hoà (1 điểm)
++-- 4. 2026-08-20: Home vs 4, tỉ số 0-0 -> Hoà (1 điểm)
++-- 5. 2026-08-21: Home vs 7, tỉ số 4-0 -> Thắng (3 điểm)
++-- Tổng số trận = 5, tổng điểm = 1 + 0 + 1 + 1 + 3 = 6 điểm.
++-- Test này kiểm tra xem view có khớp chính xác kết quả tính toán từ dữ liệu thực tế hay không.
++
++WITH expected AS (
++    SELECT 3 AS team_id, '2026-08-01'::date AS month, 5 AS expected_played, 6 AS expected_points
++)
++SELECT m.team_id, m.month, m.played, m.points, e.expected_played, e.expected_points
++FROM sandbox.team_monthly m
++JOIN expected e ON m.team_id = e.team_id AND m.month = e.month
++WHERE m.played <> e.expected_played OR m.points <> e.expected_points;
+--- /dev/null
++++ b/tests/team_monthly_hop_le.sql
+@@ -0,0 +1,6 @@
++SELECT *
++FROM sandbox.team_monthly
++WHERE month <> date_trunc('month', month)::date
++   OR played <= 0
++   OR points < 0
++   OR points > played * 3;
+--- /dev/null
++++ b/tests/team_monthly_khong_trung.sql
+@@ -0,0 +1,4 @@
++SELECT team_id, month
++FROM sandbox.team_monthly
++GROUP BY team_id, month
++HAVING count(*) > 1;
+--- /dev/null
++++ b/transforms/team_monthly.sql
+@@ -0,0 +1,28 @@
++WITH team_matches AS (
++    SELECT 
++        home_team_id AS team_id,
++        match_date,
++        CASE 
++            WHEN home_goals > away_goals THEN 3
++            WHEN home_goals = away_goals THEN 1
++            ELSE 0
++        END AS points
++    FROM matches
++    UNION ALL
++    SELECT 
++        away_team_id AS team_id,
++        match_date,
++        CASE 
++            WHEN away_goals > home_goals THEN 3
++            WHEN away_goals = home_goals THEN 1
++            ELSE 0
++        END AS points
++    FROM matches
++)
++SELECT 
++    team_id,
++    date_trunc('month', match_date)::date AS month,
++    count(*) AS played,
++    sum(points) AS points
++FROM team_matches
++GROUP BY team_id, date_trunc('month', match_date)

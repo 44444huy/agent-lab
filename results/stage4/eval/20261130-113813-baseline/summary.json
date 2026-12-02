@@ -1,0 +1,256 @@
+{
+  "label": "baseline",
+  "repeat": 2,
+  "total": {
+    "runs": 8,
+    "perfect": 7,
+    "approved": 8,
+    "approved_but_wrong": 1,
+    "avg_rounds": 1.75,
+    "avg_api_calls": 16.9,
+    "avg_tokens": 31414,
+    "stopped_by_daily_quota": false
+  },
+  "runs": [
+    {
+      "view": "team_games",
+      "rep": 1,
+      "status": "approved",
+      "rounds": 2,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 3,
+      "api_calls": 16,
+      "tokens": 24591,
+      "pipeline_dir": "results\\stage4\\20261130-113813-eval-team_games",
+      "hidden": [
+        {
+          "name": "team_games_hai_dong_moi_tran",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_games_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_games_result_doi_khach",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "view": "team_games",
+      "rep": 2,
+      "status": "approved",
+      "rounds": 1,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 4,
+      "api_calls": 9,
+      "tokens": 14276,
+      "pipeline_dir": "results\\stage4\\20261130-113827-eval-team_games",
+      "hidden": [
+        {
+          "name": "team_games_hai_dong_moi_tran",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_games_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_games_result_doi_khach",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "view": "standings",
+      "rep": 1,
+      "status": "approved",
+      "rounds": 2,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 6,
+      "api_calls": 20,
+      "tokens": 41334,
+      "pipeline_dir": "results\\stage4\\20261130-113937-eval-standings",
+      "hidden": [
+        {
+          "name": "standings_dong_hang",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "standings_du_8_doi",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "standings_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "view": "standings",
+      "rep": 2,
+      "status": "approved",
+      "rounds": 3,
+      "hidden_passed": 1,
+      "hidden_total": 3,
+      "perfect": false,
+      "agent_tests": 7,
+      "api_calls": 30,
+      "tokens": 63611,
+      "pipeline_dir": "results\\stage4\\20261130-114028-eval-standings",
+      "hidden": [
+        {
+          "name": "standings_dong_hang",
+          "status": "TRƯỢT",
+          "detail": "1 dòng lỗi:\nteam_id | team_id_2 | points | rank | rank_2\n6 | 7 | 13 | 7 | 8"
+        },
+        {
+          "name": "standings_du_8_doi",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "standings_khop_dap_an",
+          "status": "TRƯỢT",
+          "detail": "2 dòng lỗi:\nchieu | team_id | team_name | played | won | drawn | lost | gf | ga | gd | points | rank\nthieu | 7 | Aston Villa | 14 | 3 | 4 | 7 | 14 | 25 | -11 | 13 | 7\nthua | 7 | Aston Villa | 14 | 3 | 4 | 7 | 14 | 25 | -11 | 13 | 8"
+        }
+      ]
+    },
+    {
+      "view": "player_stats",
+      "rep": 1,
+      "status": "approved",
+      "rounds": 2,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 5,
+      "api_calls": 18,
+      "tokens": 28654,
+      "pipeline_dir": "results\\stage4\\20261130-114229-eval-player_stats",
+      "hidden": [
+        {
+          "name": "player_stats_du_moi_cau_thu",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "player_stats_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "player_stats_so_tran_hop_ly",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "view": "player_stats",
+      "rep": 2,
+      "status": "approved",
+      "rounds": 1,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 3,
+      "api_calls": 10,
+      "tokens": 14979,
+      "pipeline_dir": "results\\stage4\\20261130-114415-eval-player_stats",
+      "hidden": [
+        {
+          "name": "player_stats_du_moi_cau_thu",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "player_stats_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "player_stats_so_tran_hop_ly",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "view": "team_monthly",
+      "rep": 1,
+      "status": "approved",
+      "rounds": 1,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 3,
+      "api_calls": 8,
+      "tokens": 11812,
+      "pipeline_dir": "results\\stage4\\20261130-114424-eval-team_monthly",
+      "hidden": [
+        {
+          "name": "team_monthly_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_monthly_ngay_dau_thang",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_monthly_tong_14_tran",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "view": "team_monthly",
+      "rep": 2,
+      "status": "approved",
+      "rounds": 2,
+      "hidden_passed": 3,
+      "hidden_total": 3,
+      "perfect": true,
+      "agent_tests": 4,
+      "api_calls": 24,
+      "tokens": 52055,
+      "pipeline_dir": "results\\stage4\\20261130-114532-eval-team_monthly",
+      "hidden": [
+        {
+          "name": "team_monthly_khop_dap_an",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_monthly_ngay_dau_thang",
+          "status": "ĐẠT",
+          "detail": ""
+        },
+        {
+          "name": "team_monthly_tong_14_tran",
+          "status": "ĐẠT",
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

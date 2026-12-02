@@ -1,0 +1,48 @@
+--- /dev/null
++++ b/tests/team_monthly_unique_team_month.sql
+@@ -0,0 +1,4 @@
++SELECT team_id, month
++FROM sandbox.team_monthly
++GROUP BY team_id, month
++HAVING COUNT(*) > 1;
+--- /dev/null
++++ b/tests/team_monthly_values_valid.sql
+@@ -0,0 +1,7 @@
++SELECT tm.team_id, tm.month, tm.played, tm.points
++FROM sandbox.team_monthly tm
++WHERE tm.played <= 0 
++   OR tm.points < 0 
++   OR tm.points > (tm.played * 3)
++   -- Hoặc kiểm tra match date ngày mồng 1
++   OR tm.month <> date_trunc('month', tm.month)::date;
+--- /dev/null
++++ b/transforms/team_monthly.sql
+@@ -0,0 +1,28 @@
++WITH team_matches AS (
++    SELECT 
++        home_team_id AS team_id,
++        match_date,
++        CASE 
++            WHEN home_goals > away_goals THEN 3
++            WHEN home_goals = away_goals THEN 1
++            ELSE 0
++        END AS points
++    FROM matches
++    UNION ALL
++    SELECT 
++        away_team_id AS team_id,
++        match_date,
++        CASE 
++            WHEN away_goals > home_goals THEN 3
++            WHEN away_goals = home_goals THEN 1
++            ELSE 0
++        END AS points
++    FROM matches
++)
++SELECT 
++    team_id,
++    date_trunc('month', match_date)::date AS month,
++    COUNT(*) AS played,
++    SUM(points) AS points
++FROM team_matches
++GROUP BY team_id, date_trunc('month', match_date)

@@ -1,0 +1,52 @@
+--- /dev/null
++++ b/tests/team_games_hai_dong_moi_tran.sql
+@@ -0,0 +1,7 @@
++SELECT *
++FROM (
++    SELECT match_id, COUNT(*) as cnt
++    FROM sandbox.team_games
++    GROUP BY match_id
++) t
++WHERE cnt <> 2;
+--- /dev/null
++++ b/tests/team_games_logic_dung.sql
+@@ -0,0 +1,7 @@
++SELECT *
++FROM sandbox.team_games tg
++JOIN matches m ON tg.match_id = m.match_id
++WHERE 
++    (tg.is_home = TRUE AND (tg.team_id <> m.home_team_id OR tg.opponent_id <> m.away_team_id OR tg.gf <> m.home_goals OR tg.ga <> m.away_goals))
++    OR
++    (tg.is_home = FALSE AND (tg.team_id <> m.away_team_id OR tg.opponent_id <> m.home_team_id OR tg.gf <> m.away_goals OR tg.ga <> m.home_goals));
+--- /dev/null
++++ b/transforms/team_games.sql
+@@ -0,0 +1,29 @@
++SELECT
++    match_id,
++    match_date,
++    home_team_id AS team_id,
++    away_team_id AS opponent_id,
++    TRUE AS is_home,
++    home_goals AS gf,
++    away_goals AS ga,
++    CASE 
++        WHEN home_goals > away_goals THEN 'W'
++        WHEN home_goals = away_goals THEN 'D'
++        ELSE 'L'
++    END AS result
++FROM matches
++UNION ALL
++SELECT
++    match_id,
++    match_date,
++    away_team_id AS team_id,
++    home_team_id AS opponent_id,
++    FALSE AS is_home,
++    away_goals AS gf,
++    home_goals AS ga,
++    CASE 
++        WHEN away_goals > home_goals THEN 'W'
++        WHEN away_goals = home_goals THEN 'D'
++        ELSE 'L'
++    END AS result
++FROM matches;

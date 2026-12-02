@@ -1,0 +1,92 @@
+--- /dev/null
++++ b/tests/standings_gd.sql
+@@ -0,0 +1,3 @@
++SELECT *
++FROM sandbox.standings
++WHERE gd <> (gf - ga);
+--- /dev/null
++++ b/tests/standings_match_count.sql
+@@ -0,0 +1,3 @@
++SELECT *
++FROM sandbox.standings
++WHERE played <> (won + drawn + lost);
+--- /dev/null
++++ b/tests/standings_points.sql
+@@ -0,0 +1,3 @@
++SELECT *
++FROM sandbox.standings
++WHERE points <> (won * 3 + drawn);
+--- /dev/null
++++ b/tests/standings_rank_logic.sql
+@@ -0,0 +1,13 @@
++WITH ranked_check AS (
++    SELECT 
++        points,
++        rank,
++        LAG(rank) OVER (ORDER BY points DESC) AS prev_rank,
++        LAG(points) OVER (ORDER BY points DESC) AS prev_points
++    FROM sandbox.standings
++)
++SELECT *
++FROM ranked_check
++WHERE 
++    (prev_points = points AND rank <> prev_rank)
++    OR (prev_points > points AND rank <= prev_rank);
+--- /dev/null
++++ b/tests/standings_team_name.sql
+@@ -0,0 +1,4 @@
++SELECT s.*
++FROM sandbox.standings s
++JOIN teams t ON s.team_id = t.team_id
++WHERE s.team_name <> t.name;
+--- /dev/null
++++ b/transforms/standings.sql
+@@ -0,0 +1,48 @@
++WITH all_team_matches AS (
++    SELECT 
++        home_team_id AS team_id,
++        home_goals AS gf,
++        away_goals AS ga,
++        CASE WHEN home_goals > away_goals THEN 1 ELSE 0 END AS won,
++        CASE WHEN home_goals = away_goals THEN 1 ELSE 0 END AS drawn,
++        CASE WHEN home_goals < away_goals THEN 1 ELSE 0 END AS lost
++    FROM matches
++    UNION ALL
++    SELECT 
++        away_team_id AS team_id,
++        away_goals AS gf,
++        home_goals AS ga,
++        CASE WHEN away_goals > home_goals THEN 1 ELSE 0 END AS won,
++        CASE WHEN away_goals = home_goals THEN 1 ELSE 0 END AS drawn,
++        CASE WHEN away_goals < home_goals THEN 1 ELSE 0 END AS lost
++    FROM matches
++),
++team_stats AS (
++    SELECT 
++        t.team_id,
++        t.name AS team_name,
++        COALESCE(COUNT(m.team_id), 0) AS played,
++        COALESCE(SUM(m.won), 0) AS won,
++        COALESCE(SUM(m.drawn), 0) AS drawn,
++        COALESCE(SUM(m.lost), 0) AS lost,
++        COALESCE(SUM(m.gf), 0) AS gf,
++        COALESCE(SUM(m.ga), 0) AS ga,
++        COALESCE(SUM(m.gf), 0) - COALESCE(SUM(m.ga), 0) AS gd,
++        COALESCE(SUM(m.won), 0) * 3 + COALESCE(SUM(m.drawn), 0) AS points
++    FROM teams t
++    LEFT JOIN all_team_matches m ON t.team_id = m.team_id
++    GROUP BY t.team_id, t.name
++)
++SELECT 
++    team_id,
++    team_name,
++    played,
++    won,
++    drawn,
++    lost,
++    gf,
++    ga,
++    gd,
++    points,
++    RANK() OVER (ORDER BY points DESC) AS rank
++FROM team_stats;
